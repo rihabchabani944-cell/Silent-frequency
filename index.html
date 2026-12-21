@@ -4,211 +4,404 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SILENT FREQUENCY</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+<meta name="theme-color" content="#080e13">
+<title>SILENT FREQUENCY — Field Record 027</title>
 
-:root {
-  --red:#a33b36;
-  --pale:#c4c2b7;
-  --dim:#777970;
-  --bg:#090b0c;
+<style>
+:root{
+  --bg:#080e13;
+  --panel:rgba(10,18,23,.88);
+  --line:rgba(177,201,199,.22);
+  --text:#d8e0df;
+  --muted:#87999c;
+  --green:#a9c9b5;
+  --amber:#bca77d;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;background:var(--bg);color:var(--pale);
-  font-family:'Share Tech Mono',monospace;letter-spacing:1px;
-  min-height:100vh;overflow-x:hidden;
+  margin:0;min-height:100vh;background:var(--bg);
+  color:var(--text);font-family:Georgia,serif;
+  overflow-x:hidden;
 }
-body:before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
-  background:repeating-linear-gradient(0deg,transparent 0 3px,#ffffff08 4px);
+button{font:inherit}
+.world{
+  position:fixed;inset:0;z-index:-3;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 65%,#526168 0%,#29383f 24%,#111c23 58%,#070c11 100%);
 }
-body:after{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:6;
-  background:radial-gradient(ellipse,transparent 35%,#000 100%);
+.world:before{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,#05090d 0%,transparent 25%,transparent 75%,#05090d 100%),
+    linear-gradient(0deg,#05090d 0%,transparent 60%,#070c11 100%);
+}
+.moon{
+  position:absolute;width:100px;height:100px;border-radius:50%;
+  top:12%;left:65%;
+  background:#b8c4c0;opacity:.13;filter:blur(15px);
+}
+.buildings{
+  position:absolute;bottom:10%;left:0;width:100%;height:48%;
+  opacity:.62;
+  background:
+    linear-gradient(90deg,transparent 0 4%,#10191e 4% 12%,transparent 12% 15%,
+    #111b20 15% 27%,transparent 27% 31%,#0e171d 31% 43%,
+    transparent 43% 49%,#111a20 49% 62%,transparent 62% 67%,
+    #10191e 67% 80%,transparent 80% 84%,#10191e 84% 95%,transparent 95%);
+  clip-path:polygon(0 27%,7% 27%,7% 0,17% 0,17% 35%,26% 35%,26% 12%,38% 12%,38% 29%,49% 29%,49% 4%,61% 4%,61% 31%,72% 31%,72% 10%,83% 10%,83% 0,94% 0,94% 34%,100% 34%,100% 100%,0 100%);
+}
+.road{
+  position:absolute;bottom:0;left:0;width:100%;height:36%;
+  background:linear-gradient(180deg,#263238,#080d11 90%);
+  clip-path:polygon(37% 0,63% 0,100% 100%,0 100%);
+  opacity:.85;
 }
 .fog{
-  position:fixed;inset:0;pointer-events:none;opacity:.18;z-index:0;
-  background:linear-gradient(110deg,transparent,#aab0ad55,transparent);
-  animation:fog 13s infinite alternate;
+  position:absolute;width:150%;height:35%;left:-25%;
+  background:linear-gradient(90deg,transparent,rgba(190,207,204,.13),rgba(190,207,204,.04),transparent);
+  filter:blur(25px);animation:drift 24s ease-in-out infinite alternate;
 }
-@keyframes fog{from{transform:translateX(-30%)}to{transform:translateX(30%)}}
+.fog.one{top:48%}
+.fog.two{top:68%;animation-duration:32s;animation-direction:alternate-reverse;opacity:.7}
+.fog.three{top:30%;animation-duration:38s;opacity:.45}
+@keyframes drift{
+  from{transform:translateX(-12%)}
+  to{transform:translateX(12%)}
+}
+.grain{
+  position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.13;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
+}
+.scanlines{
+  position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.13;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,#d7e1df 4px,transparent 5px);
+}
 main{
-  position:relative;z-index:2;width:min(760px,92%);
-  margin:auto;padding:55px 0 80px;
+  width:min(900px,100%);margin:auto;padding:25px 20px 35px;
+  position:relative;z-index:2;
 }
-header{text-align:center;margin-bottom:38px}
-.small{font-size:11px;color:var(--dim);letter-spacing:3px}
+.topbar{
+  display:flex;justify-content:space-between;gap:12px;
+  padding:10px 0 16px;border-bottom:1px solid var(--line);
+  color:#9aabad;font:10px monospace;letter-spacing:2px;
+}
+.status{color:var(--green)}
+.panel{
+  margin-top:22px;min-height:520px;padding:clamp(22px,6vw,58px);
+  border:1px solid var(--line);background:var(--panel);
+  box-shadow:0 25px 90px #0009;backdrop-filter:blur(8px);
+  display:flex;flex-direction:column;justify-content:center;
+}
+.eyebrow{
+  color:var(--green);font:10px monospace;letter-spacing:3px;
+  text-transform:uppercase;
+}
 h1{
-  font-size:clamp(35px,8vw,66px);letter-spacing:7px;
-  color:#d0cec2;text-shadow:0 0 18px #a33b3666;
-  margin:18px 0 5px;
+  font-size:clamp(43px,10vw,82px);line-height:.92;
+  font-weight:normal;letter-spacing:-3px;margin:22px 0;
+  text-shadow:0 0 35px #b7d1d222;
 }
-.subtitle{color:var(--red);font-size:12px;letter-spacing:4px}
-.scene{
-  border:1px solid #555650;padding:25px;margin:18px 0;
-  background:#101314d9;box-shadow:0 0 35px #000;
-}
-h2{font-size:16px;color:#b5b4a9;letter-spacing:3px}
-p{font-size:13px;line-height:1.9;color:#aaa99f}
+h2{font-size:clamp(26px,6vw,38px);font-weight:normal;margin:15px 0}
+p{color:#b4c0c0;line-height:1.85;font-size:15px}
+.muted{color:var(--muted)}
+.rule{height:1px;background:var(--line);margin:23px 0}
+.mono{font:11px monospace;letter-spacing:1.5px;color:#91a4a5}
 button{
-  background:transparent;border:1px solid #77776d;color:var(--pale);
-  padding:13px 19px;font-family:inherit;letter-spacing:2px;
-  cursor:pointer;margin:7px 5px 7px 0;transition:.2s;
+  border:1px solid #718782;background:rgba(39,57,59,.6);
+  color:#dce6e1;padding:14px 17px;cursor:pointer;
+  text-align:left;font:11px monospace;letter-spacing:1.5px;
+  transition:background .2s,border .2s,transform .2s;
 }
-button:hover{background:#a33b3622;border-color:var(--red);color:white}
-button:disabled{opacity:.3;cursor:not-allowed}
+button:hover{background:#526b68;border-color:#c1d6ca}
+button:active{transform:scale(.99)}
+.primary{background:#344b49;border-color:#a3bbb0}
+.buttons{display:grid;gap:10px;margin-top:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hidden{display:none!important}
-.city{
-  height:145px;position:relative;overflow:hidden;margin:20px 0;
-  background:linear-gradient(#171b1c,#080a0b);
-  border-bottom:2px solid #454641;
+.footer{
+  display:flex;justify-content:space-between;gap:10px;
+  margin-top:14px;color:#75878a;font:9px monospace;letter-spacing:1.5px;
 }
-.building{
-  position:absolute;bottom:0;background:#080a0b;
-  border:1px solid #303432;width:13%;
-}
-.building:nth-child(1){height:75%;left:5%}
-.building:nth-child(2){height:95%;left:22%;width:18%}
-.building:nth-child(3){height:65%;left:47%}
-.building:nth-child(4){height:85%;left:65%;width:17%}
-.building:nth-child(5){height:55%;right:2%}
 .light{
-  position:absolute;width:4px;height:4px;background:#a33b36;
-  box-shadow:0 0 12px #a33b36;left:31%;top:35%;
-  animation:blink 2s infinite;
+  width:7px;height:7px;display:inline-block;border-radius:50%;
+  background:#9bc4a9;box-shadow:0 0 12px #9bc4a9;margin-right:7px;
 }
-@keyframes blink{50%{opacity:.1}}
-.signal{
-  color:var(--red);font-size:12px;min-height:25px;margin-top:15px;
+.radio-box{
+  margin:22px 0;padding:24px 15px;text-align:center;
+  border:1px solid #647d76;background:#0b1518;
+  box-shadow:inset 0 0 35px #8eaf9b0c;
 }
-input[type=range]{width:100%;accent-color:var(--red)}
-.frequency{font-size:32px;text-align:center;margin:18px;color:#c7c5b8}
-.data{
-  border-left:2px solid var(--red);padding:8px 15px;
-  margin:15px 0;color:#96968d;font-size:12px;line-height:2;
+.frequency{
+  font:clamp(36px,9vw,60px) monospace;color:#b6d5bf;
+  text-shadow:0 0 15px #9bc7a6;
 }
-#ending{
-  text-align:center;padding:35px 10px;
-  border:1px solid #6c3733;background:#100d0d;
+input[type=range]{width:100%;accent-color:#a9c9b5;margin:22px 0}
+.meter{height:5px;background:#25332f;margin-top:15px;overflow:hidden}
+.meter span{display:block;width:8%;height:100%;background:#b1d4bc;transition:width .2s}
+.evidence{
+  border-left:2px solid #a9c9b5;padding:12px 15px;
+  background:#d1e3df08;margin:12px 0;
 }
-#ending h2{color:var(--red);font-size:22px}
-footer{text-align:center;color:#50534e;font-size:10px;margin-top:45px}
+.evidence strong{display:block;color:#d3dfd8;font:10px monospace;letter-spacing:2px;margin-bottom:7px}
+.note{color:#aebbb7;font-size:14px;line-height:1.7}
+#feedback{min-height:42px;color:var(--green);font:12px monospace;line-height:1.7}
+.door-art{
+  height:150px;max-width:190px;width:65%;margin:20px auto;
+  border:7px solid #35413e;border-bottom:0;
+  background:linear-gradient(90deg,#11191b,#35403c 48%,#11191b);
+  box-shadow:inset 0 0 35px #000;
+  position:relative;
+}
+.door-art:after{
+  content:"";position:absolute;right:17px;top:75px;
+  width:7px;height:7px;border-radius:50%;background:#9d967a;
+  box-shadow:0 0 9px #b9a77b;
+}
+@media(max-width:520px){
+  main{padding:14px 12px 25px}
+  .panel{min-height:560px;padding:24px 20px}
+  .topbar{font-size:9px;letter-spacing:1px}
+  .footer{font-size:8px}
+}
 </style>
 </head>
+
 <body>
-<div class="fog"></div>
+<div class="world">
+  <div class="moon"></div>
+  <div class="buildings"></div>
+  <div class="road"></div>
+  <div class="fog one"></div>
+  <div class="fog two"></div>
+  <div class="fog three"></div>
+</div>
+<div class="grain"></div>
+<div class="scanlines"></div>
+
 <main>
-<header>
-  <div class="small">UNKNOWN TRANSMISSION // CASE 027</div>
-  <h1>SILENT<br>FREQUENCY</h1>
-  <div class="subtitle">SOME SIGNALS NEVER ARRIVE CLEARLY</div>
-</header>
+  <header class="topbar">
+    <span>UNKNOWN LOCATION</span>
+    <span class="status"><i class="light"></i>SIGNAL ACTIVE</span>
+    <span>RECORD 027</span>
+  </header>
 
-<section id="intro" class="scene">
-  <p>03:17 AM — UNKNOWN LOCATION</p>
-  <div class="city">
-    <div class="building"></div><div class="building"></div>
-    <div class="building"></div><div class="building"></div>
-    <div class="building"></div><div class="light"></div>
-  </div>
-  <p>The town has been silent for years.</p>
-  <p>Tonight, something interrupted the static.</p>
-  <button onclick="enter()">ENTER THE FOG</button>
-</section>
+  <section class="panel">
 
-<section id="world" class="hidden">
-  <div class="scene">
-    <div class="small">LOCATION 01 / ABANDONED STREET</div>
-    <h2>THE RADIO</h2>
-    <p>A weak signal is coming from somewhere nearby.</p>
-    <div class="frequency"><span id="freq">90.0</span> MHz</div>
-    <input id="tuner" type="range" min="88" max="108" step="0.1" value="90">
-    <p class="small">TUNE THE FREQUENCY</p>
-    <div id="radioMsg" class="signal">NO SIGNAL DETECTED...</div>
-  </div>
-
-  <div class="scene">
-    <div class="small">LOCATION 02 / ARCHIVE ROOM</div>
-    <h2>THE CASE FILE</h2>
-    <p>Recovered document. The ink is fading.</p>
-    <div class="data">
-      CASE: 027<br>
-      STATUS: UNRESOLVED<br>
-      SUBJECT: UNKNOWN<br>
-      OBSERVATION: A message was sent.<br>
-      INTERPRETATION: NOT CONFIRMED.
+    <div id="intro">
+      <div class="eyebrow">Incoming transmission / 02:17 AM</div>
+      <h1>SILENT<br>FREQUENCY</h1>
+      <p>A town absent from every map.<br>
+      A signal that refuses to disappear.</p>
+      <div class="rule"></div>
+      <div class="mono">LAST KNOWN FREQUENCY: 094.7 MHz</div>
+      <div class="buttons">
+        <button class="primary" onclick="startGame()">ENTER THE FOG →</button>
+        <button onclick="toggleSound()" id="soundButton">ENABLE AMBIENT STATIC</button>
+      </div>
     </div>
-    <button id="readFile" onclick="readFile()">EXAMINE DOCUMENT</button>
-    <div id="fileMsg" class="signal"></div>
-  </div>
 
-  <div class="scene">
-    <div class="small">LOCATION 03 / END OF THE STREET</div>
-    <h2>THE CLOSED DOOR</h2>
-    <p>It seems to be waiting. But it does not respond.</p>
-    <button id="door" onclick="openDoor()" disabled>TRY THE DOOR</button>
-    <div id="doorMsg" class="signal">TWO CLUES REQUIRED.</div>
-  </div>
-</section>
+    <div id="street" class="hidden">
+      <div class="eyebrow">Chapter 01 / Arrival</div>
+      <h2>The Silent Town</h2>
+      <p>Your footsteps disappear beneath the fog.<br>
+      A streetlight flickers at the end of the road.<br>
+      Somewhere, a radio is still receiving.</p>
+      <div class="rule"></div>
+      <div class="mono">LOCATIONS / SELECT A POINT OF INTEREST</div>
+      <div class="buttons">
+        <button onclick="openScene('radio')">01 — THE RADIO <span class="muted">[SIGNAL]</span></button>
+        <button onclick="openScene('case')">02 — THE CASE FILE <span class="muted">[EVIDENCE]</span></button>
+        <button onclick="openScene('door')">03 — THE CLOSED DOOR <span class="muted">[UNKNOWN]</span></button>
+      </div>
+      <p class="mono" id="progress">INVESTIGATION: 0 / 2 CLUES FOUND</p>
+    </div>
 
-<section id="ending" class="hidden">
-  <div class="small">TRANSMISSION COMPLETE</div>
-  <h2>THE SIGNAL WAS SENT.</h2>
-  <p>Not every message arrives as intended.</p>
-  <p>Some things become clear only when the silence is allowed to speak.</p>
-  <p style="color:#a33b36">The next move is not mine to make alone.</p>
-  <div class="small">END OF FILE // 027</div>
-</section>
+    <div id="radio" class="hidden">
+      <div class="eyebrow">Chapter 02 / Transmission</div>
+      <h2>The Radio</h2>
+      <p>A voice is buried beneath the static.<br>
+      Tune the receiver until the signal stabilizes.</p>
+      <div class="radio-box">
+        <div class="mono">FREQUENCY / MHz</div>
+        <div class="frequency" id="frequency">090.0</div>
+        <input id="tuning" type="range" min="880" max="1020" value="900" oninput="tune()">
+        <div class="meter"><span id="meter"></span></div>
+      </div>
+      <div id="feedback">SEARCHING FOR TRANSMISSION...</div>
+      <div class="buttons">
+        <button onclick="playStatic()">PLAY STATIC</button>
+        <button onclick="openScene('street')">← RETURN TO STREET</button>
+      </div>
+    </div>
 
-<footer>NO RETURN SIGNAL REQUIRED // SILENT FREQUENCY</footer>
+    <div id="case" class="hidden">
+      <div class="eyebrow">Municipal archive / Case 027</div>
+      <h2>Unresolved Record</h2>
+      <p class="muted">Recovered document. Author unknown.</p>
+      <div class="evidence">
+        <strong>OBSERVATION 01</strong>
+        <span class="note">A message was transmitted from the source.</span>
+      </div>
+      <div class="evidence">
+        <strong>OBSERVATION 02</strong>
+        <span class="note">The observed outcome differed from the expected one.</span>
+      </div>
+      <div class="evidence">
+        <strong>OBSERVATION 03</strong>
+        <span class="note">The outcome alone does not reveal the entirety of the original intention.</span>
+      </div>
+      <div class="rule"></div>
+      <div class="mono">STATUS: <span id="caseStatus">UNEXAMINED</span></div>
+      <div class="buttons">
+        <button onclick="examineCase()">EXAMINE DOCUMENT</button>
+        <button onclick="openScene('street')">← RETURN TO STREET</button>
+      </div>
+    </div>
+
+    <div id="door" class="hidden">
+      <div class="eyebrow">Chapter 03 / The final gate</div>
+      <h2>The Door</h2>
+      <div class="door-art"></div>
+      <p>An old metal door stands at the end of the street.<br>
+      No handle. No keyhole. No visible mechanism.</p>
+      <div class="rule"></div>
+      <div class="mono">ACCESS REQUIREMENTS</div>
+      <p>RADIO SIGNAL: <span id="radioStatus">NOT CONFIRMED</span><br>
+      CASE RECORD: <span id="recordStatus">NOT EXAMINED</span></p>
+      <div id="doorFeedback" class="mono">THE DOOR REMAINS CLOSED.</div>
+      <div class="buttons">
+        <button onclick="tryDoor()">EXAMINE THE DOOR</button>
+        <button onclick="openScene('street')">← RETURN TO STREET</button>
+      </div>
+    </div>
+
+    <div id="ending" class="hidden">
+      <div class="eyebrow">Transmission complete / Record closed</div>
+      <h2>The Unresolved</h2>
+      <p>The signal has travelled beyond the fog.<br>
+      Its meaning may not have arrived intact.</p>
+      <div class="rule"></div>
+      <div class="mono">FINAL RECORD</div>
+      <h2 style="font-size:clamp(22px,5vw,30px);line-height:1.5">
+        The next move is not mine to make alone.
+      </h2>
+      <p class="muted">The receiver remains open.</p>
+      <div class="buttons">
+        <button onclick="location.reload()">RESTART EXPERIENCE</button>
+      </div>
+    </div>
+
+  </section>
+
+  <footer>
+    <span>NO MAP AVAILABLE</span>
+    <span>NO RETURN POINT RECORDED</span>
+  </footer>
 </main>
 
 <script>
-let radioFound=false;
-let fileFound=false;
-const tuner=document.getElementById('tuner');
+const scenes=["intro","street","radio","case","door","ending"];
+let signalFound=false;
+let caseFound=false;
+let audioContext=null;
+let noiseNode=null;
 
-function enter(){
-  document.getElementById('intro').classList.add('hidden');
-  document.getElementById('world').classList.remove('hidden');
+function showScene(name){
+  scenes.forEach(id=>document.getElementById(id).classList.add("hidden"));
+  document.getElementById(name).classList.remove("hidden");
 }
+function startGame(){showScene("street")}
+function openScene(name){
+  if(name==="door"){
+    document.getElementById("radioStatus").textContent=signalFound?"CONFIRMED":"NOT CONFIRMED";
+    document.getElementById("recordStatus").textContent=caseFound?"EXAMINED":"NOT EXAMINED";
+  }
+  showScene(name);
+}
+function updateProgress(){
+  document.getElementById("progress").textContent=
+  "INVESTIGATION: "+(Number(signalFound)+Number(caseFound))+" / 2 CLUES FOUND";
+}
+function tune(){
+  const value=Number(document.getElementById("tuning").value);
+  document.getElementById("frequency").textContent=(value/10).toFixed(1);
+  const feedback=document.getElementById("feedback");
+  const meter=document.getElementById("meter");
+  const distance=Math.abs(value-947);
+  meter.style.width=Math.max(5,100-distance*5)+"%";
 
-tuner.addEventListener('input',()=>{
-  let f=Number(tuner.value);
-  document.getElementById('freq').textContent=f.toFixed(1);
-  let msg=document.getElementById('radioMsg');
-
-  if(Math.abs(f-94.7)<0.06){
-    msg.textContent="SIGNAL FOUND: I DID NOT KNOW HOW TO SAY IT.";
-    radioFound=true;
-    checkClues();
-  }else if(f>93.8 && f<95.5){
-    msg.textContent="A VOICE... ALMOST CLEAR...";
+  if(distance<=2){
+    signalFound=true;
+    feedback.textContent="SIGNAL LOCKED. VOICE DETECTED: 'Not every signal arrives as intended.'";
+    feedback.style.color="#b8d8bf";
+    updateProgress();
+  }else if(distance<=12){
+    feedback.textContent="A VOICE IS ALMOST AUDIBLE. KEEP TUNING.";
   }else{
-    msg.textContent="STATIC... NO SIGNAL...";
-  }
-});
-
-function readFile(){
-  document.getElementById('fileMsg').textContent=
-  "FINAL NOTE: SOME SILENCES ARE NOT THE ABSENCE OF WORDS.";
-  document.getElementById('readFile').textContent="DOCUMENT EXAMINED";
-  fileFound=true;
-  checkClues();
-}
-
-function checkClues(){
-  if(radioFound && fileFound){
-    document.getElementById('door').disabled=false;
-    document.getElementById('doorMsg').textContent="TWO CLUES FOUND. THE DOOR CAN BE TRIED.";
+    feedback.textContent="STATIC INTERFERENCE. SEARCHING...";
+    feedback.style.color="#91a4a5";
   }
 }
-
-function openDoor(){
-  document.getElementById('world').classList.add('hidden');
-  document.getElementById('ending').classList.remove('hidden');
+function examineCase(){
+  caseFound=true;
+  document.getElementById("caseStatus").textContent="EXAMINED — NOTE RECOVERED";
+  updateProgress();
+}
+function tryDoor(){
+  if(signalFound && caseFound){
+    document.getElementById("doorFeedback").textContent="ACCESS CONDITION MET. THE DOOR IS OPEN.";
+    setTimeout(()=>showScene("ending"),1200);
+  }else{
+    let missing=[];
+    if(!signalFound)missing.push("RADIO SIGNAL");
+    if(!caseFound)missing.push("CASE RECORD");
+    document.getElementById("doorFeedback").textContent=
+    "ACCESS DENIED. STILL MISSING: "+missing.join(" + ")+".";
+  }
+}
+function toggleSound(){
+  const button=document.getElementById("soundButton");
+  if(noiseNode){
+    noiseNode.stop();
+    noiseNode=null;
+    button.textContent="ENABLE AMBIENT STATIC";
+    return;
+  }
+  try{
+    audioContext=new (window.AudioContext||window.webkitAudioContext)();
+    const buffer=audioContext.createBuffer(1,audioContext.sampleRate*2,audioContext.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*0.035;
+    noiseNode=audioContext.createBufferSource();
+    const gain=audioContext.createGain();
+    gain.gain.value=0.12;
+    noiseNode.buffer=buffer;
+    noiseNode.loop=true;
+    noiseNode.connect(gain);
+    gain.connect(audioContext.destination);
+    noiseNode.start();
+    button.textContent="DISABLE AMBIENT STATIC";
+  }catch(e){
+    button.textContent="AUDIO UNAVAILABLE";
+  }
+}
+function playStatic(){
+  if(!audioContext){
+    try{audioContext=new (window.AudioContext||window.webkitAudioContext)();}
+    catch(e){return;}
+  }
+  const length=audioContext.sampleRate*.35;
+  const buffer=audioContext.createBuffer(1,length,audioContext.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*.18;
+  const source=audioContext.createBufferSource();
+  const gain=audioContext.createGain();
+  gain.gain.setValueAtTime(.16,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.35);
+  source.buffer=buffer;
+  source.connect(gain);
+  gain.connect(audioContext.destination);
+  source.start();
 }
 </script>
 </body>
