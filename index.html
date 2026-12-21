@@ -3,177 +3,212 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SILENT FREQUENCY</title>
-
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+:root {
+  --red:#a33b36;
+  --pale:#c4c2b7;
+  --dim:#777970;
+  --bg:#090b0c;
+}
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;color:#d9e0e5;
- font-family:Georgia,serif;
- background:
- radial-gradient(ellipse at 50% 45%,#34434a 0%,#18232b 42%,#080d12 100%);
- display:flex;align-items:center;justify-content:center;
- padding:20px;overflow-x:hidden;
+  margin:0;background:var(--bg);color:var(--pale);
+  font-family:'Share Tech Mono',monospace;letter-spacing:1px;
+  min-height:100vh;overflow-x:hidden;
 }
 body:before{
- content:"";position:fixed;inset:0;pointer-events:none;
- background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,#ffffff08 4px);
- opacity:.35;
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,#ffffff08 4px);
 }
-.game{width:100%;max-width:720px;position:relative;z-index:1}
-.header{
- display:flex;justify-content:space-between;gap:10px;
- border-bottom:1px solid #65727b55;padding-bottom:15px;
- color:#8c9ba4;font:11px monospace;letter-spacing:2px
+body:after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:6;
+  background:radial-gradient(ellipse,transparent 35%,#000 100%);
 }
-.screen{
- margin-top:25px;min-height:430px;padding:clamp(22px,6vw,48px);
- border:1px solid #82909a44;
- background:linear-gradient(145deg,#17232bcf,#080e14eF);
- box-shadow:0 20px 80px #0009;
- display:flex;flex-direction:column;justify-content:center;
+.fog{
+  position:fixed;inset:0;pointer-events:none;opacity:.18;z-index:0;
+  background:linear-gradient(110deg,transparent,#aab0ad55,transparent);
+  animation:fog 13s infinite alternate;
 }
-.eyebrow{font:11px monospace;letter-spacing:3px;color:#91a5a8}
-h1{font-size:clamp(38px,9vw,68px);line-height:1;margin:18px 0;color:#e1e7e8;font-weight:normal;letter-spacing:-2px}
-h2{font-size:28px;font-weight:normal;color:#dce4e5}
-p{line-height:1.9;color:#aebbc1;font-size:15px}
+@keyframes fog{from{transform:translateX(-30%)}to{transform:translateX(30%)}}
+main{
+  position:relative;z-index:2;width:min(760px,92%);
+  margin:auto;padding:55px 0 80px;
+}
+header{text-align:center;margin-bottom:38px}
+.small{font-size:11px;color:var(--dim);letter-spacing:3px}
+h1{
+  font-size:clamp(35px,8vw,66px);letter-spacing:7px;
+  color:#d0cec2;text-shadow:0 0 18px #a33b3666;
+  margin:18px 0 5px;
+}
+.subtitle{color:var(--red);font-size:12px;letter-spacing:4px}
+.scene{
+  border:1px solid #555650;padding:25px;margin:18px 0;
+  background:#101314d9;box-shadow:0 0 35px #000;
+}
+h2{font-size:16px;color:#b5b4a9;letter-spacing:3px}
+p{font-size:13px;line-height:1.9;color:#aaa99f}
 button{
- background:#202e35;border:1px solid #75858a;
- color:#dce5e5;padding:13px 18px;cursor:pointer;
- font:12px monospace;letter-spacing:1px;
- transition:.2s;margin-top:12px
+  background:transparent;border:1px solid #77776d;color:var(--pale);
+  padding:13px 19px;font-family:inherit;letter-spacing:2px;
+  cursor:pointer;margin:7px 5px 7px 0;transition:.2s;
 }
-button:hover{background:#354951;border-color:#b8c8c9}
-.actions{display:grid;gap:10px;margin-top:20px}
-.actions button{text-align:left}
-input[type=range]{width:100%;accent-color:#a9c1bb;margin:25px 0}
-.small{font:11px monospace;color:#82949a;letter-spacing:1px}
-.line{height:1px;background:#82909a44;margin:22px 0}
-.signal{font:clamp(24px,6vw,40px) monospace;color:#b8d0c3;letter-spacing:4px}
-.hidden{display:none}
-footer{margin-top:15px;text-align:center;font:10px monospace;color:#687b83;letter-spacing:2px}
-#message{color:#c3d1c9;min-height:25px}
+button:hover{background:#a33b3622;border-color:var(--red);color:white}
+button:disabled{opacity:.3;cursor:not-allowed}
+.hidden{display:none!important}
+.city{
+  height:145px;position:relative;overflow:hidden;margin:20px 0;
+  background:linear-gradient(#171b1c,#080a0b);
+  border-bottom:2px solid #454641;
+}
+.building{
+  position:absolute;bottom:0;background:#080a0b;
+  border:1px solid #303432;width:13%;
+}
+.building:nth-child(1){height:75%;left:5%}
+.building:nth-child(2){height:95%;left:22%;width:18%}
+.building:nth-child(3){height:65%;left:47%}
+.building:nth-child(4){height:85%;left:65%;width:17%}
+.building:nth-child(5){height:55%;right:2%}
+.light{
+  position:absolute;width:4px;height:4px;background:#a33b36;
+  box-shadow:0 0 12px #a33b36;left:31%;top:35%;
+  animation:blink 2s infinite;
+}
+@keyframes blink{50%{opacity:.1}}
+.signal{
+  color:var(--red);font-size:12px;min-height:25px;margin-top:15px;
+}
+input[type=range]{width:100%;accent-color:var(--red)}
+.frequency{font-size:32px;text-align:center;margin:18px;color:#c7c5b8}
+.data{
+  border-left:2px solid var(--red);padding:8px 15px;
+  margin:15px 0;color:#96968d;font-size:12px;line-height:2;
+}
+#ending{
+  text-align:center;padding:35px 10px;
+  border:1px solid #6c3733;background:#100d0d;
+}
+#ending h2{color:var(--red);font-size:22px}
+footer{text-align:center;color:#50534e;font-size:10px;margin-top:45px}
 </style>
 </head>
-
 <body>
-<main class="game">
- <div class="header">
-  <span>UNKNOWN LOCATION</span>
-  <span>FIELD RECORD 027</span>
- </div>
+<div class="fog"></div>
+<main>
+<header>
+  <div class="small">UNKNOWN TRANSMISSION // CASE 027</div>
+  <h1>SILENT<br>FREQUENCY</h1>
+  <div class="subtitle">SOME SIGNALS NEVER ARRIVE CLEARLY</div>
+</header>
 
- <section class="screen" id="screen">
+<section id="intro" class="scene">
+  <p>03:17 AM — UNKNOWN LOCATION</p>
+  <div class="city">
+    <div class="building"></div><div class="building"></div>
+    <div class="building"></div><div class="building"></div>
+    <div class="building"></div><div class="light"></div>
+  </div>
+  <p>The town has been silent for years.</p>
+  <p>Tonight, something interrupted the static.</p>
+  <button onclick="enter()">ENTER THE FOG</button>
+</section>
 
-  <div id="intro">
-   <div class="eyebrow">INCOMING TRANSMISSION</div>
-   <h1>SILENT<br>FREQUENCY</h1>
-   <p>A town has disappeared from every map.<br>
-   Yet something is still transmitting.</p>
-   <div class="line"></div>
-   <div class="small">SIGNAL DETECTED — 027.4 MHz</div>
-   <button onclick="startGame()">ENTER THE FOG →</button>
+<section id="world" class="hidden">
+  <div class="scene">
+    <div class="small">LOCATION 01 / ABANDONED STREET</div>
+    <h2>THE RADIO</h2>
+    <p>A weak signal is coming from somewhere nearby.</p>
+    <div class="frequency"><span id="freq">90.0</span> MHz</div>
+    <input id="tuner" type="range" min="88" max="108" step="0.1" value="90">
+    <p class="small">TUNE THE FREQUENCY</p>
+    <div id="radioMsg" class="signal">NO SIGNAL DETECTED...</div>
   </div>
 
-  <div id="explore" class="hidden">
-   <div class="eyebrow">CHAPTER 01 — ARRIVAL</div>
-   <h2>The Silent Town</h2>
-   <p>You arrive at an empty street.<br>
-   The fog is thick. The lights are dead.<br>
-   Somewhere nearby, a radio is still working.</p>
-   <div class="line"></div>
-   <div class="small">AVAILABLE LOCATIONS</div>
-   <div class="actions">
-    <button onclick="radioScene()">01 / THE RADIO</button>
-    <button onclick="fileScene()">02 / THE CASE FILE</button>
-    <button onclick="doorScene()">03 / THE CLOSED DOOR</button>
-   </div>
+  <div class="scene">
+    <div class="small">LOCATION 02 / ARCHIVE ROOM</div>
+    <h2>THE CASE FILE</h2>
+    <p>Recovered document. The ink is fading.</p>
+    <div class="data">
+      CASE: 027<br>
+      STATUS: UNRESOLVED<br>
+      SUBJECT: UNKNOWN<br>
+      OBSERVATION: A message was sent.<br>
+      INTERPRETATION: NOT CONFIRMED.
+    </div>
+    <button id="readFile" onclick="readFile()">EXAMINE DOCUMENT</button>
+    <div id="fileMsg" class="signal"></div>
   </div>
 
-  <div id="radio" class="hidden">
-   <div class="eyebrow">CHAPTER 02 — TRANSMISSION</div>
-   <h2>The Radio</h2>
-   <p>A weak signal cuts through the static.<br>
-   Find the frequency where the transmission becomes clear.</p>
-   <div class="signal" id="frequency">027.4</div>
-   <div class="small">FREQUENCY / MHz</div>
-   <input id="tuning" type="range" min="880" max="1020" value="934" oninput="tune()">
-   <p id="message">Signal unstable. Keep searching.</p>
-   <button onclick="explore()">← RETURN TO STREET</button>
+  <div class="scene">
+    <div class="small">LOCATION 03 / END OF THE STREET</div>
+    <h2>THE CLOSED DOOR</h2>
+    <p>It seems to be waiting. But it does not respond.</p>
+    <button id="door" onclick="openDoor()" disabled>TRY THE DOOR</button>
+    <div id="doorMsg" class="signal">TWO CLUES REQUIRED.</div>
   </div>
+</section>
 
-  <div id="file" class="hidden">
-   <div class="eyebrow">ARCHIVE — CASE 027</div>
-   <h2>Unresolved Record</h2>
-   <p><span class="small">OBSERVATION 01</span><br>
-   A message was sent.</p>
-   <p><span class="small">OBSERVATION 02</span><br>
-   The observed outcome differed from the expected one.</p>
-   <p><span class="small">OBSERVATION 03</span><br>
-   The original intention cannot be reconstructed from the outcome alone.</p>
-   <div class="line"></div>
-   <p id="fileEnd">STATUS: FURTHER INVESTIGATION REQUIRED.</p>
-   <button onclick="explore()">← RETURN TO STREET</button>
-  </div>
+<section id="ending" class="hidden">
+  <div class="small">TRANSMISSION COMPLETE</div>
+  <h2>THE SIGNAL WAS SENT.</h2>
+  <p>Not every message arrives as intended.</p>
+  <p>Some things become clear only when the silence is allowed to speak.</p>
+  <p style="color:#a33b36">The next move is not mine to make alone.</p>
+  <div class="small">END OF FILE // 027</div>
+</section>
 
-  <div id="door" class="hidden">
-   <div class="eyebrow">CHAPTER 03 — THE FINAL GATE</div>
-   <h2>The Door</h2>
-   <p>An old metal door stands at the end of the street.<br>
-   There is no handle. No keyhole. No visible mechanism.</p>
-   <div class="line"></div>
-   <div class="small">ACCESS REQUIREMENTS</div>
-   <p>KEY: NOT FOUND<br>
-   PASSWORD: UNKNOWN<br>
-   SECOND PRESENCE: UNCONFIRMED</p>
-   <button onclick="ending()">EXAMINE THE DOOR</button>
-   <button onclick="explore()">← RETURN TO STREET</button>
-  </div>
-
-  <div id="ending" class="hidden">
-   <div class="eyebrow">TRANSMISSION COMPLETE</div>
-   <h2>The Unresolved</h2>
-   <p>The signal has been sent.<br>
-   Its meaning may not have arrived intact.</p>
-   <div class="line"></div>
-   <h2 style="font-size:21px">The next move is not mine to make alone.</h2>
-   <p class="small">END OF RECORD — 027</p>
-   <button onclick="location.reload()">RESTART EXPERIENCE</button>
-  </div>
-
- </section>
-
- <footer>NO MAP AVAILABLE // NO RETURN POINT RECORDED</footer>
+<footer>NO RETURN SIGNAL REQUIRED // SILENT FREQUENCY</footer>
 </main>
 
 <script>
-const scenes=["intro","explore","radio","file","door","ending"];
+let radioFound=false;
+let fileFound=false;
+const tuner=document.getElementById('tuner');
 
-function show(id){
- scenes.forEach(s=>document.getElementById(s).classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
+function enter(){
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('world').classList.remove('hidden');
 }
-function startGame(){show("explore")}
-function explore(){show("explore")}
-function radioScene(){show("radio")}
-function fileScene(){show("file")}
-function doorScene(){show("door")}
-function ending(){show("ending")}
 
-function tune(){
- const value=document.getElementById("tuning").value;
- document.getElementById("frequency").textContent=
- (value/10).toFixed(1);
- const message=document.getElementById("message");
+tuner.addEventListener('input',()=>{
+  let f=Number(tuner.value);
+  document.getElementById('freq').textContent=f.toFixed(1);
+  let msg=document.getElementById('radioMsg');
 
- if(value>=946 && value<=954){
-  message.textContent="SIGNAL LOCKED. A voice emerges from the static: 'Not every signal arrives as intended.'";
- }else if(value<946){
-  message.textContent="Static interference. The signal is somewhere higher.";
- }else{
-  message.textContent="The signal is fading. Try a lower frequency.";
- }
+  if(Math.abs(f-94.7)<0.06){
+    msg.textContent="SIGNAL FOUND: I DID NOT KNOW HOW TO SAY IT.";
+    radioFound=true;
+    checkClues();
+  }else if(f>93.8 && f<95.5){
+    msg.textContent="A VOICE... ALMOST CLEAR...";
+  }else{
+    msg.textContent="STATIC... NO SIGNAL...";
+  }
+});
+
+function readFile(){
+  document.getElementById('fileMsg').textContent=
+  "FINAL NOTE: SOME SILENCES ARE NOT THE ABSENCE OF WORDS.";
+  document.getElementById('readFile').textContent="DOCUMENT EXAMINED";
+  fileFound=true;
+  checkClues();
+}
+
+function checkClues(){
+  if(radioFound && fileFound){
+    document.getElementById('door').disabled=false;
+    document.getElementById('doorMsg').textContent="TWO CLUES FOUND. THE DOOR CAN BE TRIED.";
+  }
+}
+
+function openDoor(){
+  document.getElementById('world').classList.add('hidden');
+  document.getElementById('ending').classList.remove('hidden');
 }
 </script>
 </body>
