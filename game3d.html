@@ -368,11 +368,12 @@ function updateObserver(dt) {
     -Math.sin(yaw), 0, -Math.cos(yaw)
   );
 
-  if (!observerActive && observerTimer > 5) {
+  // Respawn after a short pause
+  if (!observerActive && observerTimer >= 4) {
     observer.position.set(
-      camera.position.x - forward.x * 18,
+      camera.position.x - forward.x * 14,
       0,
-      camera.position.z - forward.z * 18
+      camera.position.z - forward.z * 14
     );
 
     observer.visible = true;
@@ -391,18 +392,23 @@ function updateObserver(dt) {
     );
 
     const distance = toObserver.length();
-    toObserver.normalize();
 
-    const lookingAtObserver = forward.dot(toObserver) > 0.75;
+    if (distance > 0) {
+      toObserver.normalize();
+    }
 
-    if (!lookingAtObserver && distance > 3) {
+    const lookingAtObserver =
+      forward.dot(toObserver) > 0.70;
+
+    // It moves only when you are not looking
+    if (!lookingAtObserver && distance > 2.5) {
       observer.position.addScaledVector(
-        toObserver,
-        -1.5 * dt
+        toObserver, -1.5 * dt
       );
     }
 
-    if (distance < 3) {
+    // Disappear and prepare the next appearance
+    if (distance < 2.5) {
       observer.visible = false;
       observerActive = false;
       observerTimer = 0;
@@ -412,6 +418,7 @@ function updateObserver(dt) {
     }
   }
 }
+
 
 function animate(){
  requestAnimationFrame(animate);
