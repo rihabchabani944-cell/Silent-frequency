@@ -359,29 +359,60 @@ const clock=new THREE.Clock();
 let observerTimer = 0;
 let observerActive = false;
 
+
+
 function updateObserver(dt) {
   observerTimer += dt;
 
-  const distance = camera.position.distanceTo(observer.position);
+  const forward = new THREE.Vector3(
+    -Math.sin(yaw), 0, -Math.cos(yaw)
+  );
 
   if (!observerActive && observerTimer > 5) {
+    observer.position.set(
+      camera.position.x - forward.x * 18,
+      0,
+      camera.position.z - forward.z * 18
+    );
+
     observer.visible = true;
     observerActive = true;
   }
 
   if (observerActive) {
-    observer.lookAt(camera.position.x, 0, camera.position.z);
+    observer.lookAt(
+      camera.position.x, 0, camera.position.z
+    );
 
-    if (distance < 12) {
+    const toObserver = new THREE.Vector3(
+      observer.position.x - camera.position.x,
+      0,
+      observer.position.z - camera.position.z
+    );
+
+    const distance = toObserver.length();
+    toObserver.normalize();
+
+    const lookingAtObserver = forward.dot(toObserver) > 0.75;
+
+    if (!lookingAtObserver && distance > 3) {
+      observer.position.addScaledVector(
+        toObserver,
+        -1.5 * dt
+      );
+    }
+
+    if (distance < 3) {
       observer.visible = false;
       observerActive = false;
       observerTimer = 0;
 
       document.getElementById('message').textContent =
-        'SOMETHING WAS HERE...';
+        'IT WAS CLOSER THAN BEFORE...';
     }
   }
 }
+
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
