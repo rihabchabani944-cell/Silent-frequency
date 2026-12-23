@@ -297,7 +297,7 @@ document.addEventListener('mousemove',e=>{
 });
 
 function interact(){
- if(camera.position.distanceTo(radio.position)<4){
+ if(camera.position.distanceTo(radio.position)<10){
   found=true;
   document.getElementById('message').textContent=
    'SIGNAL FOUND: SOME MESSAGES NEED TIME.';
