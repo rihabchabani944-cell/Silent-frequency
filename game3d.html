@@ -1,472 +1,365 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>SILENT FREQUENCY — 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SILENT FREQUENCY — Interactive Mystery</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#080b0d;color:#c7c8c1;font-family:monospace}
-canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none;z-index:2}
-#title{position:absolute;top:18px;left:18px;font-size:12px;letter-spacing:3px;color:#b5b6ae}
-#status{position:absolute;bottom:22px;left:18px;font-size:11px;line-height:1.8;color:#aaa}
-#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;color:#aaa}
-#message{position:absolute;top:65%;left:50%;transform:translateX(-50%);width:90%;text-align:center;color:#d1b9ae;font-size:12px;letter-spacing:2px}
-#controls{position:fixed;bottom:25px;right:18px;z-index:5;display:grid;grid-template-columns:repeat(3,48px);gap:5px}
-#controls button,#action{
- background:#101719cc;border:1px solid #68716e;color:#ddd;
- width:48px;height:44px;font-size:18px;border-radius:5px;
- touch-action:none
-}
-#up{grid-column:2}
-#left{grid-column:1}
-#down{grid-column:2}
-#right{grid-column:3}
-#action{
- position:fixed;bottom:42px;left:18px;width:auto;padding:0 15px;
- font-size:11px;letter-spacing:2px;z-index:5
-}
-#help{
- position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
- z-index:10;background:#090d0ef2;border:1px solid #555;
- width:min(340px,88%);padding:25px;text-align:center;
- line-height:1.8;font-size:12px
-}
-#help h1{letter-spacing:4px;font-size:23px;color:#c7c5b9}
-#help button{background:transparent;border:1px solid #9a4941;color:#ddd;padding:12px 20px;font-family:inherit;letter-spacing:2px}
-@media (hover:hover) and (pointer:fine){#controls,#action{opacity:.35}}
+  :root { --cyan:#9ce8ee; --red:#ff4c54; --panel:rgba(5,10,15,.82); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#05090d; color:#e9f0f2; font-family:Georgia,serif; }
+  canvas { display:block; width:100%; height:100%; touch-action:none; }
+  #hud { position:fixed; inset:0; pointer-events:none; z-index:3; }
+  #brand { position:absolute; top:16px; left:16px; font:11px/1.5 monospace; letter-spacing:3px; color:#b6c8ce; text-shadow:0 0 12px #8acbd0; }
+  #status { position:absolute; top:16px; right:16px; text-align:right; font:10px/1.7 monospace; letter-spacing:1px; color:#91a7ad; }
+  #message { position:absolute; left:50%; bottom:18%; transform:translateX(-50%); width:min(88%,560px); text-align:center; color:#dbe8e9; font:clamp(13px,2.6vw,17px)/1.6 monospace; letter-spacing:1px; text-shadow:0 0 12px #b9f4f4; white-space:pre-line; }
+  #prompt { position:absolute; left:50%; bottom:11%; transform:translateX(-50%); color:var(--cyan); font:11px monospace; letter-spacing:2px; text-align:center; }
+  #crosshair { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:5px; height:5px; border:1px solid rgba(210,240,240,.65); border-radius:50%; }
+  #start,#ending,#filesPanel { position:fixed; z-index:5; inset:0; display:flex; align-items:center; justify-content:center; padding:22px; background:radial-gradient(ellipse at center,rgba(18,30,37,.88),rgba(2,5,8,.98)); }
+  .panel { width:min(560px,100%); border:1px solid rgba(156,232,238,.28); background:rgba(4,9,13,.9); padding:28px 24px; box-shadow:0 0 55px rgba(90,170,180,.1); text-align:center; }
+  h1 { margin:0 0 10px; font-size:clamp(25px,6vw,42px); font-weight:normal; letter-spacing:5px; }
+  .sub { color:#9bb4ba; font:11px/1.8 monospace; letter-spacing:2px; }
+  .story { color:#c6d2d4; line-height:1.8; font-size:15px; margin:24px 0; }
+  button { pointer-events:auto; border:1px solid rgba(156,232,238,.55); color:#eaf8f8; background:rgba(25,54,61,.65); padding:13px 20px; font:11px monospace; letter-spacing:2px; cursor:pointer; }
+  button:active { background:rgba(80,130,140,.8); }
+  #start button,#ending button { min-width:190px; }
+  #filesPanel { display:none; background:rgba(0,0,0,.82); }
+  #filesPanel .panel { text-align:left; }
+  #filesPanel h2 { font-weight:normal; letter-spacing:3px; color:var(--cyan); }
+  #fileText { white-space:pre-line; line-height:1.8; color:#c9d5d7; font-size:14px; }
+  #closeFiles { margin-top:18px; }
+  #ending { display:none; }
+  #ending .panel { border-color:rgba(255,255,255,.18); }
+  #ending h2 { font-size:clamp(22px,5vw,34px); font-weight:normal; letter-spacing:2px; line-height:1.5; }
+  #mobile { position:fixed; z-index:4; inset:auto 0 18px 0; display:none; pointer-events:none; }
+  .pad { position:absolute; left:18px; bottom:0; display:grid; grid-template-columns:48px 48px 48px; grid-template-rows:48px 48px; gap:5px; pointer-events:auto; }
+  .pad button,.actions button { padding:0; width:48px; height:48px; border-radius:8px; font-size:17px; background:rgba(8,18,23,.72); }
+  .pad .up { grid-column:2; grid-row:1; }
+  .pad .left { grid-column:1; grid-row:2; }
+  .pad .down { grid-column:2; grid-row:2; }
+  .pad .right { grid-column:3; grid-row:2; }
+  .actions { position:absolute; right:18px; bottom:8px; pointer-events:auto; }
+  .actions button { width:76px; height:76px; border-radius:50%; font-size:10px; letter-spacing:1px; }
+  @media (pointer:coarse) { #mobile { display:block; } #prompt { bottom:112px; } #message { bottom:25%; } }
 </style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
 </head>
 <body>
 <div id="hud">
- <div id="title">SILENT FREQUENCY // FIELD 027</div>
- <div id="cross">+</div>
- <div id="status">LOCATION: UNKNOWN<br>SIGNAL: SEARCHING...</div>
- <div id="message">THE TOWN IS LISTENING.</div>
+  <div id="brand">SILENT FREQUENCY<br>FIELD INVESTIGATION // 94.7 MHz</div>
+  <div id="status">EVIDENCE: <span id="count">0</span>/3<br> SIGNAL: SEARCHING</div>
+  <div id="crosshair"></div>
+  <div id="message">THE TOWN IS LISTENING.</div>
+  <div id="prompt">EXPLORE THE STREET</div>
 </div>
 
-<div id="help">
- <div>UNKNOWN TRANSMISSION</div>
- <h1>SILENT FREQUENCY</h1>
- <p>You have entered an abandoned town.</p>
- <p>Explore the street. Find the signal.</p>
- <p>On mobile: use the arrows to move and drag the screen to look around.</p>
- <p>On computer: use WASD or arrow keys and move the mouse to look.</p>
- <button id="start">ENTER THE FOG</button>
+<div id="start">
+  <div class="panel">
+    <div class="sub">AN INTERACTIVE MYSTERY</div>
+    <h1>SILENT<br>FREQUENCY</h1>
+    <div class="sub">TRANSMISSION LOG // 94.7 MHz</div>
+    <p class="story">A signal has been repeating from an abandoned town.<br>Find the source. Recover three records. Reach the final door.<br><br>Some messages arrive without an answer.</p>
+    <button id="begin">ENTER THE TOWN</button>
+    <p class="sub">MOVE: WASD / ARROWS · LOOK: DRAG / MOUSE · INTERACT: E</p>
+  </div>
 </div>
 
-<div id="controls">
- <button id="up">▲</button>
- <button id="left">◀</button>
- <button id="down">▼</button>
- <button id="right">▶</button>
+<div id="filesPanel">
+  <div class="panel">
+    <div class="sub" id="fileIndex">RECOVERED RECORD</div>
+    <h2 id="fileTitle">FILE</h2>
+    <div id="fileText"></div>
+    <button id="closeFiles">CLOSE RECORD</button>
+  </div>
 </div>
-<button id="action">INTERACT</button>
 
-<script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
- }
-}
-</script>
+<div id="ending">
+  <div class="panel">
+    <div class="sub">FINAL TRANSMISSION // 94.7 MHz</div>
+    <h2>YOU FOUND THE SIGNAL.<br><span style="color:#9ce8ee">BUT IT WAS NEVER LOST.</span></h2>
+    <p class="story">Some messages arrive too late.<br>Some silences say more than words.</p>
+    <div class="sub">CONNECTION TERMINATED.</div><br>
+    <button id="restart">RESTART EXPERIENCE</button>
+  </div>
+</div>
+
+<div id="mobile">
+  <div class="pad">
+    <button class="up" data-move="forward">▲</button>
+    <button class="left" data-move="left">◀</button>
+    <button class="down" data-move="back">▼</button>
+    <button class="right" data-move="right">▶</button>
+  </div>
+  <div class="actions"><button id="interact">INTERACT</button></div>
+</div>
 
 <script type="module">
 import * as THREE from 'three';
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x090d10);
-scene.fog = new THREE.FogExp2(0x9aa2a1, 0.035);
+scene.background = new THREE.Color(0x080e13);
+scene.fog = new THREE.FogExp2(0x101a20, 0.027);
 
-const camera = new THREE.PerspectiveCamera(
- 70, innerWidth/innerHeight, 0.1, 180
-);
-camera.position.set(0,1.7,8);
+const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 180);
+camera.position.set(0, 1.65, 7);
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.8;
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0x9ca9ad,0x171b1b,1.1));
-
-const moon = new THREE.DirectionalLight(0x9ba7aa,1.1);
-moon.position.set(-10,20,8);
+scene.add(new THREE.HemisphereLight(0x9bb8c0, 0x101316, 1.15));
+const moon = new THREE.DirectionalLight(0x9bb5c5, 0.55);
+moon.position.set(-8, 18, 5);
 scene.add(moon);
 
-const redLight = new THREE.PointLight(0x9e2922,18,15);
-redLight.position.set(0,4,-15);
-scene.add(redLight);
-
-function material(color,roughness=1){
- return new THREE.MeshStandardMaterial({color,roughness});
-}
-
-const ground = new THREE.Mesh(
- new THREE.PlaneGeometry(180,180),
- material(0x252b2a)
-);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-0.08;
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x182126, roughness: 1 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(100, 130), groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.position.set(0, -0.04, -48);
 scene.add(ground);
 
 const road = new THREE.Mesh(
- new THREE.PlaneGeometry(9,160),
- material(0x171c1e)
+  new THREE.PlaneGeometry(8, 125),
+  new THREE.MeshStandardMaterial({ color: 0x090e12, roughness: 1 })
 );
-road.rotation.x=-Math.PI/2;
-road.position.set(0,0,-40);
+road.rotation.x = -Math.PI / 2;
+road.position.set(0, 0, -48);
 scene.add(road);
 
-const lineMat=material(0x57554b);
-for(let z=5;z>-100;z-=12){
- const line=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,4),lineMat);
- line.position.set(0,.01,z);
- scene.add(line);
+const lineMat = new THREE.MeshBasicMaterial({ color: 0x344249 });
+for (let z = 8; z > -108; z -= 8) {
+  const line = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.015, 2.2), lineMat);
+  line.position.set(0, 0.015, z);
+  scene.add(line);
 }
 
-const buildingMat=[
- material(0x252b2c),material(0x303232),
- material(0x1c2224),material(0x343330)
+const buildingMat = [
+  new THREE.MeshStandardMaterial({ color: 0x172126, roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: 0x202a2e, roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: 0x111a20, roughness: 1 })
 ];
-const windowMat=new THREE.MeshStandardMaterial({
- color:0x9b4936,emissive:0x5b160d,emissiveIntensity:0.7
-});
-
-function building(x,z,w,h,d,index){
- const group=new THREE.Group();
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),buildingMat[index%4]
- );
- body.position.y=h/2;
- group.add(body);
-
- for(let y=1.5;y<h-1;y+=2.5){
-  for(let xw=-w/2+1;xw<w/2-0.5;xw+=2){
-   if(Math.random()>.55)continue;
-   const win=new THREE.Mesh(
-    new THREE.PlaneGeometry(.65,.9),
-    Math.random()>.7?windowMat:material(0x111719)
-   );
-   win.position.set(xw,y,d/2+.012);
-   group.add(win);
+for (let z = 5; z > -105; z -= 12) {
+  for (const side of [-1, 1]) {
+    const w = 5 + Math.random() * 4;
+    const h = 5 + Math.random() * 10;
+    const d = 7 + Math.random() * 5;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), buildingMat[Math.floor(Math.random()*buildingMat.length)]);
+    b.position.set(side * (7 + Math.random()*2), h/2 - 0.05, z - Math.random()*3);
+    scene.add(b);
+    // dim windows
+    const winMat = new THREE.MeshBasicMaterial({ color: Math.random() > .65 ? 0x46585a : 0x101a20 });
+    for (let wy = 1.7; wy < h-1; wy += 2.3) {
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(.65,.85), winMat);
+      win.position.set(b.position.x - side*(w/2 + .012), wy, b.position.z + d*.18);
+      win.rotation.y = side * Math.PI/2;
+      scene.add(win);
+    }
   }
- }
- group.position.set(x,0,z);
- scene.add(group);
 }
 
-for(let z=-8;z>-100;z-=13){
- building(-9-Math.random()*3,z,5+Math.random()*3,9+Math.random()*9,6,z%4);
- building(9+Math.random()*3,z-5,5+Math.random()*3,11+Math.random()*8,6,z%3);
+const lampMat = new THREE.MeshStandardMaterial({ color: 0x20292c, metalness: .5, roughness: .8 });
+for (let z = 2; z > -90; z -= 18) {
+  for (const side of [-1,1]) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,5,7), lampMat);
+    pole.position.set(side*5.3,2.5,z);
+    scene.add(pole);
+    const bulb = new THREE.PointLight(0x9bbfc0, 1.1, 13, 2);
+    bulb.position.set(side*5.3,4.9,z);
+    scene.add(bulb);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(.16,8,8), new THREE.MeshBasicMaterial({color:0xb8e7df}));
+    cap.position.copy(bulb.position);
+    scene.add(cap);
+  }
 }
 
-// Street lamps
-const lampMat=material(0x171a1a);
-for(let z=0;z>-85;z-=24){
- for(const side of [-1,1]){
-  const pole=new THREE.Mesh(
-   new THREE.CylinderGeometry(.07,.1,5,8),lampMat
-  );
-  pole.position.set(side*5,2.5,z);
-  scene.add(pole);
-
-  const bulb=new THREE.PointLight(0xb0a58b,2,12);
-  bulb.position.set(side*5,4.8,z);
-  scene.add(bulb);
-
-  const glow=new THREE.Mesh(
-   new THREE.SphereGeometry(.13,8,8),
-   new THREE.MeshBasicMaterial({color:0xc3a982})
-  );
-  glow.position.copy(bulb.position);
-  scene.add(glow);
- }
+function makeBeacon(color=0xff3945) {
+  const group = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.15,.65,.65), new THREE.MeshStandardMaterial({color:0x252b2d, metalness:.45, roughness:.55}));
+  base.position.y=.55; group.add(base);
+  const dial = new THREE.Mesh(new THREE.CircleGeometry(.22,24), new THREE.MeshBasicMaterial({color}));
+  dial.position.set(0,.58,.34); group.add(dial);
+  const glow = new THREE.PointLight(color,2.1,8);
+  glow.position.set(0,1.1,0); group.add(glow);
+  return group;
 }
 
-// A mysterious radio at the end of the street
-const radio = new THREE.Group();
-const radioBody=new THREE.Mesh(
- new THREE.BoxGeometry(.8,.5,.4),material(0x292827)
-);
-radio.add(radioBody);
-
-const radioScreen=new THREE.Mesh(
- new THREE.BoxGeometry(.35,.16,.02),
- new THREE.MeshBasicMaterial({color:0xa43b30})
-);
-radioScreen.position.set(0,.08,.21);
-radio.add(radioScreen);
-
-const antenna=new THREE.Mesh(
- new THREE.CylinderGeometry(.012,.012,.65,6),
- material(0x77766c)
-);
-antenna.position.set(.25,.52,0);
-antenna.rotation.z=-.25;
-radio.add(antenna);
-
-radio.position.set(1,0.65,-35);
+const radio = makeBeacon();
+radio.position.set(0,0,-13);
 scene.add(radio);
-// THE OBSERVER
-const observer = new THREE.Group();
 
-const dark = new THREE.MeshStandardMaterial({
-  color: 0x050607,
-  roughness: 1
+const evidenceData = [
+  { title:'FILE 001 — THE ARRIVAL', body:'RECORD 001\\n\\nThe town was empty when the signal began.\\nNo sender was identified.\\nOnly one instruction repeated: KEEP WALKING.', pos:[-2.8,0,-24] },
+  { title:'FILE 002 — THE UNSENT', body:'RECORD 002\\n\\nA message was recorded but never transmitted.\\nThe final line is damaged.\\n“I should have said it when there was still time.”', pos:[2.8,0,-34] },
+  { title:'FILE 003 — THE LAST WITNESS', body:'RECORD 003\\n\\nThe receiver logged a signal from inside the town.\\nThere was no incoming transmission.\\nThe signal was being generated here.', pos:[0,0,-42] }
+];
+const evidence = [];
+evidenceData.forEach((data,i) => {
+  const item = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(.85,.12,.62), new THREE.MeshStandardMaterial({color:0x28383b, metalness:.25, roughness:.8}));
+  box.position.y=.35; item.add(box);
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(.12,12,12), new THREE.MeshBasicMaterial({color:0x9ce8ee}));
+  glow.position.y=.55; item.add(glow);
+  const light = new THREE.PointLight(0x72dce5, .8, 4);
+  light.position.y=.8; item.add(light);
+  item.position.set(...data.pos);
+  item.userData = { type:'evidence', index:i };
+  scene.add(item); evidence.push(item);
 });
 
-const body = new THREE.Mesh(
-  new THREE.CapsuleGeometry(0.42, 1.1, 4, 8),
-  dark
-);
-body.position.y = 1.25;
-observer.add(body);
+const door = new THREE.Group();
+const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(3.1,4.6,.35), new THREE.MeshStandardMaterial({color:0x293236, roughness:.9}));
+doorFrame.position.y=2.3; door.add(doorFrame);
+const doorPanel = new THREE.Mesh(new THREE.BoxGeometry(2.55,4.1,.18), new THREE.MeshStandardMaterial({color:0x101719, roughness:.8}));
+doorPanel.position.set(0,2.25,.22); door.add(doorPanel);
+const slit = new THREE.Mesh(new THREE.BoxGeometry(.045,3.4,.025), new THREE.MeshBasicMaterial({color:0x8edee0}));
+slit.position.set(.65,2.25,.33); door.add(slit);
+const doorLight = new THREE.PointLight(0x70dce2,.7,7);
+doorLight.position.set(0,2.3,1); door.add(doorLight);
+door.position.set(0,0,-54);
+door.userData = { type:'door' };
+scene.add(door);
 
-const head = new THREE.Mesh(
-  new THREE.SphereGeometry(0.3, 12, 12),
-  dark
-);
-head.position.y = 2.15;
-observer.add(head);
+const objects = [radio, ...evidence, door];
+radio.userData = {type:'radio'};
+let found = [false,false,false];
+let started = false;
+let yaw = 0;
+let pitch = 0;
+let move = {forward:false,back:false,left:false,right:false};
+let lastMessageTime = 0;
 
-const leg = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.13, 0.16, 0.8, 8),
-  dark
-);
-leg.position.set(-0.18, 0.4, 0);
-observer.add(leg);
-
-const leg2 = leg.clone();
-leg2.position.x = 0.18;
-observer.add(leg2);
-
-observer.position.set(-1.5, 0, -48);
-scene.add(observer);
-
-observer.visible = false;
-const radioLight=new THREE.PointLight(0xa83b30,2,5);
-radioLight.position.set(1,1.5,-35);
-scene.add(radioLight);
-
-// Floating fog particles
-const particles=[];
-const particleMat=new THREE.MeshBasicMaterial({
- color:0xc5ccca,transparent:true,opacity:.11,
- depthWrite:false
-});
-for(let i=0;i<100;i++){
- const p=new THREE.Mesh(
-  new THREE.SphereGeometry(.25+Math.random()*.5,6,6),
-  particleMat
- );
- p.position.set(
-  (Math.random()-.5)*28,
-  Math.random()*4,
-  -Math.random()*100
- );
- scene.add(p);
- particles.push(p);
+const $ = id => document.getElementById(id);
+function say(text, prompt='') {
+  $('message').textContent = text;
+  $('prompt').textContent = prompt;
 }
-
-// Movement
-const keys={};
-const velocity=new THREE.Vector3();
-let yaw=0,pitch=0;
-let started=false;
-let found=false;
-let lastMessage=0;
-
-window.addEventListener('keydown',e=>{
- keys[e.key.toLowerCase()]=true;
- if(e.key.toLowerCase()==='e')interact();
-});
-window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-
-function bindButton(id,key){
- const el=document.getElementById(id);
- el.addEventListener('pointerdown',e=>{
-  e.preventDefault();keys[key]=true;
- });
- ['pointerup','pointerleave','pointercancel'].forEach(ev=>
-  el.addEventListener(ev,e=>{keys[key]=false;})
- );
+function updateStatus() {
+  const n = found.filter(Boolean).length;
+  $('count').textContent = n;
+  $('status').innerHTML = `EVIDENCE: ${n}/3<br>SIGNAL: ${n===3?'LOCKED ON':'SEARCHING'}`;
 }
-bindButton('up','w');
-bindButton('down','s');
-bindButton('left','a');
-bindButton('right','d');
-
-// Touch screen look
-let dragging=false,lastX=0,lastY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{
- if(e.pointerType==='touch'){
-  dragging=true;lastX=e.clientX;lastY=e.clientY;
- }
+function nearestObject() {
+  let best = null, bestD = 999;
+  for (const obj of objects) {
+    if (obj.userData.type === 'evidence' && found[obj.userData.index]) continue;
+    const dx = camera.position.x - obj.position.x;
+    const dz = camera.position.z - obj.position.z;
+    const d = Math.hypot(dx,dz);
+    if (d < bestD) { bestD=d; best=obj; }
+  }
+  return bestD < 3.4 ? best : null;
+}
+function interact() {
+  if (!started) return;
+  const obj = nearestObject();
+  if (!obj) { say('STATIC. NO RESPONSE.','MOVE CLOSER TO AN OBJECT'); return; }
+  if (obj.userData.type === 'radio') {
+    say('SIGNAL FOUND.\\nSOME MESSAGES NEED TIME.','TRANSMISSION RECEIVED // 94.7 MHz');
+    $('status').innerHTML = `EVIDENCE: ${found.filter(Boolean).length}/3<br>SIGNAL: DETECTED`;
+  } else if (obj.userData.type === 'evidence') {
+    const i = obj.userData.index;
+    found[i] = true;
+    updateStatus();
+    $('fileIndex').textContent = `RECOVERED RECORD // 00${i+1}`;
+    $('fileTitle').textContent = evidenceData[i].title;
+    $('fileText').textContent = evidenceData[i].body;
+    $('filesPanel').style.display = 'flex';
+    say('RECORD RECOVERED.','EVIDENCE STORED');
+  } else if (obj.userData.type === 'door') {
+    if (found.every(Boolean)) {
+      $('ending').style.display = 'flex';
+      started = false;
+    } else {
+      say(`ACCESS DENIED. ${3-found.filter(Boolean).length} RECORD(S) MISSING.`,'FIND ALL THREE RECORDS');
+    }
+  }
+}
+$('begin').addEventListener('click', () => {
+  $('start').style.display='none';
+  started=true;
+  say('THE TOWN IS LISTENING.','FIND THE RED SIGNAL');
 });
+$('interact').addEventListener('click', interact);
+$('closeFiles').addEventListener('click', () => { $('filesPanel').style.display='none'; });
+$('restart').addEventListener('click', () => location.reload());
+
+window.addEventListener('keydown', e => {
+  const k=e.key.toLowerCase();
+  if (k==='w'||k==='arrowup') move.forward=true;
+  if (k==='s'||k==='arrowdown') move.back=true;
+  if (k==='a'||k==='arrowleft') move.left=true;
+  if (k==='d'||k==='arrowright') move.right=true;
+  if (k==='e'||k===' ') { if ($('filesPanel').style.display!=='flex') interact(); }
+});
+window.addEventListener('keyup', e => {
+  const k=e.key.toLowerCase();
+  if (k==='w'||k==='arrowup') move.forward=false;
+  if (k==='s'||k==='arrowdown') move.back=false;
+  if (k==='a'||k==='arrowleft') move.left=false;
+  if (k==='d'||k==='arrowright') move.right=false;
+});
+document.querySelectorAll('[data-move]').forEach(btn => {
+  const key=btn.dataset.move;
+  const down=e=>{e.preventDefault();move[key]=true;};
+  const up=e=>{e.preventDefault();move[key]=false;};
+  btn.addEventListener('pointerdown',down);
+  btn.addEventListener('pointerup',up);
+  btn.addEventListener('pointercancel',up);
+  btn.addEventListener('pointerleave',up);
+});
+
+let dragging=false, lastX=0, lastY=0;
+renderer.domElement.addEventListener('pointerdown', e => { dragging=true; lastX=e.clientX; lastY=e.clientY; });
 window.addEventListener('pointerup',()=>dragging=false);
-window.addEventListener('pointermove',e=>{
- if(!dragging)return;
- const dx=e.clientX-lastX;
- const dy=e.clientY-lastY;
- yaw-=dx*.004;
- pitch-=dy*.003;
- pitch=THREE.MathUtils.clamp(pitch,-1.1,1.1);
- lastX=e.clientX;lastY=e.clientY;
+window.addEventListener('pointermove', e => {
+  if (!dragging || !started || $('filesPanel').style.display==='flex') return;
+  const dx=e.clientX-lastX, dy=e.clientY-lastY;
+  lastX=e.clientX; lastY=e.clientY;
+  yaw -= dx*.004;
+  pitch = THREE.MathUtils.clamp(pitch-dy*.003,-.45,.45);
 });
 
-renderer.domElement.addEventListener('click',()=>{
- if(started && matchMedia('(hover:hover)').matches){
-  renderer.domElement.requestPointerLock?.();
- }
-});
-document.addEventListener('mousemove',e=>{
- if(document.pointerLockElement===renderer.domElement){
-  yaw-=e.movementX*.002;
-  pitch-=e.movementY*.002;
-  pitch=THREE.MathUtils.clamp(pitch,-1.1,1.1);
- }
-});
-
-function interact(){
- if(camera.position.distanceTo(radio.position)<10){
-  found=true;
-  document.getElementById('message').textContent=
-   'SIGNAL FOUND: SOME MESSAGES NEED TIME.';
-  document.getElementById('status').innerHTML=
-   'LOCATION: ABANDONED STREET<br>SIGNAL: DETECTED // 94.7 MHz';
- }else{
-  document.getElementById('message').textContent=
-   'NOTHING HERE. KEEP SEARCHING.';
-  setTimeout(()=>{
-   document.getElementById('message').textContent='THE TOWN IS LISTENING.';
-  },2200);
- }
-}
-document.getElementById('action').addEventListener('click',interact);
-
-document.getElementById('start').addEventListener('click',()=>{
- started=true;
- document.getElementById('help').style.display='none';
-});
-
-const clock=new THREE.Clock();
- // THE OBSERVER BEHAVIOUR
-let observerTimer = 0;
-let observerActive = false;
-
-
-
-function updateObserver(dt) {
-  observerTimer += dt;
-
-  const forward = new THREE.Vector3(
-    -Math.sin(yaw), 0, -Math.cos(yaw)
-  );
-
-  // Respawn after a short pause
-  if (!observerActive && observerTimer >= 4) {
-    observer.position.set(
-      camera.position.x - forward.x * 14,
-      0,
-      camera.position.z - forward.z * 14
-    );
-
-    observer.visible = true;
-    observerActive = true;
-  }
-
-  if (observerActive) {
-    observer.lookAt(
-      camera.position.x, 0, camera.position.z
-    );
-
-    const toObserver = new THREE.Vector3(
-      observer.position.x - camera.position.x,
-      0,
-      observer.position.z - camera.position.z
-    );
-
-    const distance = toObserver.length();
-
-    if (distance > 0) {
-      toObserver.normalize();
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);
+  if (started && $('filesPanel').style.display!=='flex') {
+    const speed=5.0*dt;
+    const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+    const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+    if(move.forward) camera.position.addScaledVector(forward,speed);
+    if(move.back) camera.position.addScaledVector(forward,-speed);
+    if(move.left) camera.position.addScaledVector(right,-speed);
+    if(move.right) camera.position.addScaledVector(right,speed);
+    camera.position.x=THREE.MathUtils.clamp(camera.position.x,-3.1,3.1);
+    camera.position.z=THREE.MathUtils.clamp(camera.position.z,-58,9);
+    camera.rotation.order='YXZ';
+    camera.rotation.y=yaw;
+    camera.rotation.x=pitch;
+    const target=nearestObject();
+    if(target) {
+      const t=target.userData.type;
+      $('prompt').textContent = t==='radio' ? 'PRESS INTERACT — TUNE THE RADIO' :
+        t==='evidence' ? 'PRESS INTERACT — RECOVER RECORD' :
+        (found.every(Boolean) ? 'PRESS INTERACT — OPEN THE FINAL DOOR' : 'THE DOOR IS SEALED — THREE RECORDS REQUIRED');
+    } else {
+      $('prompt').textContent='EXPLORE THE STREET';
     }
-
-    const lookingAtObserver =
-      forward.dot(toObserver) > 0.70;
-
-    // It moves only when you are not looking
-    if (!lookingAtObserver && distance > 2.5) {
-      observer.position.addScaledVector(
-        toObserver, -1.5 * dt
-      );
-    }
-
-    // Disappear and prepare the next appearance
-    if (distance < 2.5) {
-      observer.visible = false;
-      observerActive = false;
-      observerTimer = 0;
-
-      document.getElementById('message').textContent =
-        'IT WAS CLOSER THAN BEFORE...';
-    }
+    radio.children[1].rotation.z=Math.sin(performance.now()*.003)*.08;
+    evidence.forEach((item,i)=>{ if(!found[i]) item.children[1].position.y=.55+Math.sin(performance.now()*.002+i)*.08; });
   }
-}
-
-
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04);
-
- if(started){
-  updateObserver(dt);
-  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
-  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-  velocity.set(0,0,0);
-
-  if(keys.w||keys.arrowup)velocity.add(forward);
-  if(keys.s||keys.arrowdown)velocity.sub(forward);
-  if(keys.d||keys.arrowright)velocity.add(right);
-  if(keys.a||keys.arrowleft)velocity.sub(right);
-
-  if(velocity.length()>0){
-   velocity.normalize().multiplyScalar(5*dt);
-   camera.position.add(velocity);
-  }
-
-  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-5,5);
-  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-105,10);
-  camera.position.y=1.7;
-
-  camera.rotation.order='YXZ';
-  camera.rotation.y=yaw;
-  camera.rotation.x=pitch;
-
-  const near=camera.position.distanceTo(radio.position);
-  if(near<7&&!found){
-   document.getElementById('message').textContent=
-    'A SIGNAL IS COMING FROM NEARBY...';
-  }
-
-  radioLight.intensity=1.5+Math.sin(performance.now()*.006)*1.2;
-  particles.forEach((p,i)=>{
-   p.position.x+=Math.sin(performance.now()*.0003+i)*dt*.15;
-  });
- }
- renderer.render(scene,camera);
+  renderer.render(scene,camera);
 }
 animate();
 
 window.addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
 });
 </script>
 </body>
