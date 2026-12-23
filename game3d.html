@@ -212,7 +212,43 @@ radio.add(antenna);
 
 radio.position.set(1,0.65,-35);
 scene.add(radio);
+// THE OBSERVER
+const observer = new THREE.Group();
 
+const dark = new THREE.MeshStandardMaterial({
+  color: 0x050607,
+  roughness: 1
+});
+
+const body = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.42, 1.1, 4, 8),
+  dark
+);
+body.position.y = 1.25;
+observer.add(body);
+
+const head = new THREE.Mesh(
+  new THREE.SphereGeometry(0.3, 12, 12),
+  dark
+);
+head.position.y = 2.15;
+observer.add(head);
+
+const leg = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.13, 0.16, 0.8, 8),
+  dark
+);
+leg.position.set(-0.18, 0.4, 0);
+observer.add(leg);
+
+const leg2 = leg.clone();
+leg2.position.x = 0.18;
+observer.add(leg2);
+
+observer.position.set(-1.5, 0, -48);
+scene.add(observer);
+
+observer.visible = false;
 const radioLight=new THREE.PointLight(0xa83b30,2,5);
 radioLight.position.set(1,1.5,-35);
 scene.add(radioLight);
