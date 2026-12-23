@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SILENT FREQUENCY — 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#080b0d;color:#c7c8c1;font-family:monospace}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2}
+#title{position:absolute;top:18px;left:18px;font-size:12px;letter-spacing:3px;color:#b5b6ae}
+#status{position:absolute;bottom:22px;left:18px;font-size:11px;line-height:1.8;color:#aaa}
+#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;color:#aaa}
+#message{position:absolute;top:65%;left:50%;transform:translateX(-50%);width:90%;text-align:center;color:#d1b9ae;font-size:12px;letter-spacing:2px}
+#controls{position:fixed;bottom:25px;right:18px;z-index:5;display:grid;grid-template-columns:repeat(3,48px);gap:5px}
+#controls button,#action{
+ background:#101719cc;border:1px solid #68716e;color:#ddd;
+ width:48px;height:44px;font-size:18px;border-radius:5px;
+ touch-action:none
+}
+#up{grid-column:2}
+#left{grid-column:1}
+#down{grid-column:2}
+#right{grid-column:3}
+#action{
+ position:fixed;bottom:42px;left:18px;width:auto;padding:0 15px;
+ font-size:11px;letter-spacing:2px;z-index:5
+}
+#help{
+ position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+ z-index:10;background:#090d0ef2;border:1px solid #555;
+ width:min(340px,88%);padding:25px;text-align:center;
+ line-height:1.8;font-size:12px
+}
+#help h1{letter-spacing:4px;font-size:23px;color:#c7c5b9}
+#help button{background:transparent;border:1px solid #9a4941;color:#ddd;padding:12px 20px;font-family:inherit;letter-spacing:2px}
+@media (hover:hover) and (pointer:fine){#controls,#action{opacity:.35}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div id="title">SILENT FREQUENCY // FIELD 027</div>
+ <div id="cross">+</div>
+ <div id="status">LOCATION: UNKNOWN<br>SIGNAL: SEARCHING...</div>
+ <div id="message">THE TOWN IS LISTENING.</div>
+</div>
+
+<div id="help">
+ <div>UNKNOWN TRANSMISSION</div>
+ <h1>SILENT FREQUENCY</h1>
+ <p>You have entered an abandoned town.</p>
+ <p>Explore the street. Find the signal.</p>
+ <p>On mobile: use the arrows to move and drag the screen to look around.</p>
+ <p>On computer: use WASD or arrow keys and move the mouse to look.</p>
+ <button id="start">ENTER THE FOG</button>
+</div>
+
+<div id="controls">
+ <button id="up">▲</button>
+ <button id="left">◀</button>
+ <button id="down">▼</button>
+ <button id="right">▶</button>
+</div>
+<button id="action">INTERACT</button>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+ }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090d10);
+scene.fog = new THREE.FogExp2(0x9aa2a1, 0.035);
+
+const camera = new THREE.PerspectiveCamera(
+ 70, innerWidth/innerHeight, 0.1, 180
+);
+camera.position.set(0,1.7,8);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.8;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0x9ca9ad,0x171b1b,1.1));
+
+const moon = new THREE.DirectionalLight(0x9ba7aa,1.1);
+moon.position.set(-10,20,8);
+scene.add(moon);
+
+const redLight = new THREE.PointLight(0x9e2922,18,15);
+redLight.position.set(0,4,-15);
+scene.add(redLight);
+
+function material(color,roughness=1){
+ return new THREE.MeshStandardMaterial({color,roughness});
+}
+
+const ground = new THREE.Mesh(
+ new THREE.PlaneGeometry(180,180),
+ material(0x252b2a)
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-0.08;
+scene.add(ground);
+
+const road = new THREE.Mesh(
+ new THREE.PlaneGeometry(9,160),
+ material(0x171c1e)
+);
+road.rotation.x=-Math.PI/2;
+road.position.set(0,0,-40);
+scene.add(road);
+
+const lineMat=material(0x57554b);
+for(let z=5;z>-100;z-=12){
+ const line=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,4),lineMat);
+ line.position.set(0,.01,z);
+ scene.add(line);
+}
+
+const buildingMat=[
+ material(0x252b2c),material(0x303232),
+ material(0x1c2224),material(0x343330)
+];
+const windowMat=new THREE.MeshStandardMaterial({
+ color:0x9b4936,emissive:0x5b160d,emissiveIntensity:0.7
+});
+
+function building(x,z,w,h,d,index){
+ const group=new THREE.Group();
+ const body=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),buildingMat[index%4]
+ );
+ body.position.y=h/2;
+ group.add(body);
+
+ for(let y=1.5;y<h-1;y+=2.5){
+  for(let xw=-w/2+1;xw<w/2-0.5;xw+=2){
+   if(Math.random()>.55)continue;
+   const win=new THREE.Mesh(
+    new THREE.PlaneGeometry(.65,.9),
+    Math.random()>.7?windowMat:material(0x111719)
+   );
+   win.position.set(xw,y,d/2+.012);
+   group.add(win);
+  }
+ }
+ group.position.set(x,0,z);
+ scene.add(group);
+}
+
+for(let z=-8;z>-100;z-=13){
+ building(-9-Math.random()*3,z,5+Math.random()*3,9+Math.random()*9,6,z%4);
+ building(9+Math.random()*3,z-5,5+Math.random()*3,11+Math.random()*8,6,z%3);
+}
+
+// Street lamps
+const lampMat=material(0x171a1a);
+for(let z=0;z>-85;z-=24){
+ for(const side of [-1,1]){
+  const pole=new THREE.Mesh(
+   new THREE.CylinderGeometry(.07,.1,5,8),lampMat
+  );
+  pole.position.set(side*5,2.5,z);
+  scene.add(pole);
+
+  const bulb=new THREE.PointLight(0xb0a58b,2,12);
+  bulb.position.set(side*5,4.8,z);
+  scene.add(bulb);
+
+  const glow=new THREE.Mesh(
+   new THREE.SphereGeometry(.13,8,8),
+   new THREE.MeshBasicMaterial({color:0xc3a982})
+  );
+  glow.position.copy(bulb.position);
+  scene.add(glow);
+ }
+}
+
+// A mysterious radio at the end of the street
+const radio = new THREE.Group();
+const radioBody=new THREE.Mesh(
+ new THREE.BoxGeometry(.8,.5,.4),material(0x292827)
+);
+radio.add(radioBody);
+
+const radioScreen=new THREE.Mesh(
+ new THREE.BoxGeometry(.35,.16,.02),
+ new THREE.MeshBasicMaterial({color:0xa43b30})
+);
+radioScreen.position.set(0,.08,.21);
+radio.add(radioScreen);
+
+const antenna=new THREE.Mesh(
+ new THREE.CylinderGeometry(.012,.012,.65,6),
+ material(0x77766c)
+);
+antenna.position.set(.25,.52,0);
+antenna.rotation.z=-.25;
+radio.add(antenna);
+
+radio.position.set(1,0.65,-35);
+scene.add(radio);
+// THE OBSERVER
+const observer = new THREE.Group();
+
+const dark = new THREE.MeshStandardMaterial({
+  color: 0x050607,
+  roughness: 1
+});
+
+const body = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.42, 1.1, 4, 8),
+  dark
+);
+body.position.y = 1.25;
+observer.add(body);
+
+const head = new THREE.Mesh(
+  new THREE.SphereGeometry(0.3, 12, 12),
+  dark
+);
+head.position.y = 2.15;
+observer.add(head);
+
+const leg = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.13, 0.16, 0.8, 8),
+  dark
+);
+leg.position.set(-0.18, 0.4, 0);
+observer.add(leg);
+
+const leg2 = leg.clone();
+leg2.position.x = 0.18;
+observer.add(leg2);
+
+observer.position.set(-1.5, 0, -48);
+scene.add(observer);
+
+observer.visible = false;
+const radioLight=new THREE.PointLight(0xa83b30,2,5);
+radioLight.position.set(1,1.5,-35);
+scene.add(radioLight);
+
+// Floating fog particles
+const particles=[];
+const particleMat=new THREE.MeshBasicMaterial({
+ color:0xc5ccca,transparent:true,opacity:.11,
+ depthWrite:false
+});
+for(let i=0;i<100;i++){
+ const p=new THREE.Mesh(
+  new THREE.SphereGeometry(.25+Math.random()*.5,6,6),
+  particleMat
+ );
+ p.position.set(
+  (Math.random()-.5)*28,
+  Math.random()*4,
+  -Math.random()*100
+ );
+ scene.add(p);
+ particles.push(p);
+}
+
+// Movement
+const keys={};
+const velocity=new THREE.Vector3();
+let yaw=0,pitch=0;
+let started=false;
+let found=false;
+let lastMessage=0;
+
+window.addEventListener('keydown',e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key.toLowerCase()==='e')interact();
+});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+function bindButton(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener('pointerdown',e=>{
+  e.preventDefault();keys[key]=true;
+ });
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>
+  el.addEventListener(ev,e=>{keys[key]=false;})
+ );
+}
+bindButton('up','w');
+bindButton('down','s');
+bindButton('left','a');
+bindButton('right','d');
+
+// Touch screen look
+let dragging=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'){
+  dragging=true;lastX=e.clientX;lastY=e.clientY;
+ }
+});
+window.addEventListener('pointerup',()=>dragging=false);
+window.addEventListener('pointermove',e=>{
+ if(!dragging)return;
+ const dx=e.clientX-lastX;
+ const dy=e.clientY-lastY;
+ yaw-=dx*.004;
+ pitch-=dy*.003;
+ pitch=THREE.MathUtils.clamp(pitch,-1.1,1.1);
+ lastX=e.clientX;lastY=e.clientY;
+});
+
+renderer.domElement.addEventListener('click',()=>{
+ if(started && matchMedia('(hover:hover)').matches){
+  renderer.domElement.requestPointerLock?.();
+ }
+});
+document.addEventListener('mousemove',e=>{
+ if(document.pointerLockElement===renderer.domElement){
+  yaw-=e.movementX*.002;
+  pitch-=e.movementY*.002;
+  pitch=THREE.MathUtils.clamp(pitch,-1.1,1.1);
+ }
+});
+
+function interact(){
+ if(camera.position.distanceTo(radio.position)<10){
+  found=true;
+  document.getElementById('message').textContent=
+   'SIGNAL FOUND: SOME MESSAGES NEED TIME.';
+  document.getElementById('status').innerHTML=
+   'LOCATION: ABANDONED STREET<br>SIGNAL: DETECTED // 94.7 MHz';
+ }else{
+  document.getElementById('message').textContent=
+   'NOTHING HERE. KEEP SEARCHING.';
+  setTimeout(()=>{
+   document.getElementById('message').textContent='THE TOWN IS LISTENING.';
+  },2200);
+ }
+}
+document.getElementById('action').addEventListener('click',interact);
+
+document.getElementById('start').addEventListener('click',()=>{
+ started=true;
+ document.getElementById('help').style.display='none';
+});
+
+const clock=new THREE.Clock();
+ // THE OBSERVER BEHAVIOUR
+let observerTimer = 0;
+let observerActive = false;
+
+
+
+function updateObserver(dt) {
+  observerTimer += dt;
+
+  const forward = new THREE.Vector3(
+    -Math.sin(yaw), 0, -Math.cos(yaw)
+  );
+
+  // Respawn after a short pause
+  if (!observerActive && observerTimer >= 4) {
+    observer.position.set(
+      camera.position.x - forward.x * 14,
+      0,
+      camera.position.z - forward.z * 14
+    );
+
+    observer.visible = true;
+    observerActive = true;
+  }
+
+  if (observerActive) {
+    observer.lookAt(
+      camera.position.x, 0, camera.position.z
+    );
+
+    const toObserver = new THREE.Vector3(
+      observer.position.x - camera.position.x,
+      0,
+      observer.position.z - camera.position.z
+    );
+
+    const distance = toObserver.length();
+
+    if (distance > 0) {
+      toObserver.normalize();
+    }
+
+    const lookingAtObserver =
+      forward.dot(toObserver) > 0.70;
+
+    // It moves only when you are not looking
+    if (!lookingAtObserver && distance > 2.5) {
+      observer.position.addScaledVector(
+        toObserver, -1.5 * dt
+      );
+    }
+
+    // Disappear and prepare the next appearance
+    if (distance < 2.5) {
+      observer.visible = false;
+      observerActive = false;
+      observerTimer = 0;
+
+      document.getElementById('message').textContent =
+        'IT WAS CLOSER THAN BEFORE...';
+    }
+  }
+}
+
+
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+
+ if(started){
+  updateObserver(dt);
+  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  velocity.set(0,0,0);
+
+  if(keys.w||keys.arrowup)velocity.add(forward);
+  if(keys.s||keys.arrowdown)velocity.sub(forward);
+  if(keys.d||keys.arrowright)velocity.add(right);
+  if(keys.a||keys.arrowleft)velocity.sub(right);
+
+  if(velocity.length()>0){
+   velocity.normalize().multiplyScalar(5*dt);
+   camera.position.add(velocity);
+  }
+
+  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-5,5);
+  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-105,10);
+  camera.position.y=1.7;
+
+  camera.rotation.order='YXZ';
+  camera.rotation.y=yaw;
+  camera.rotation.x=pitch;
+
+  const near=camera.position.distanceTo(radio.position);
+  if(near<7&&!found){
+   document.getElementById('message').textContent=
+    'A SIGNAL IS COMING FROM NEARBY...';
+  }
+
+  radioLight.intensity=1.5+Math.sin(performance.now()*.006)*1.2;
+  particles.forEach((p,i)=>{
+   p.position.x+=Math.sin(performance.now()*.0003+i)*dt*.15;
+  });
+ }
+ renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
