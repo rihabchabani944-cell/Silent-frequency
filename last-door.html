@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THE LAST DOOR</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070b;color:#e9edf5;font-family:Arial,sans-serif}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#brand{position:absolute;top:20px;left:20px;font-size:11px;letter-spacing:4px;color:#aab3c2}
+#hint{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);font-size:12px;letter-spacing:2px;color:#dce2ed;text-align:center;text-shadow:0 0 12px #fff;opacity:0;transition:opacity .25s;white-space:nowrap}
+#message{position:absolute;left:50%;top:68%;transform:translateX(-50%);width:min(88%,520px);text-align:center;font-size:clamp(14px,3.5vw,20px);letter-spacing:2px;line-height:1.7;color:#f0f2f6;text-shadow:0 0 18px #fff;opacity:0;transition:opacity .4s}
+#cross{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #dce2ed;border-radius:50%;transform:translate(-50%,-50%);opacity:.7}
+#controls{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:5px;pointer-events:auto}
+.ctrl,#interact{border:1px solid #65718488;background:#101722bb;color:#edf2f8;border-radius:10px;font-size:18px;touch-action:none;backdrop-filter:blur(8px)}
+.ctrl:active,#interact:active{background:#7c3038}
+#interact{pointer-events:auto;padding:13px 18px;font-size:11px;letter-spacing:2px}
+#start,#ending{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:radial-gradient(ellipse at center,#17202b 0%,#05070b 68%);z-index:5;padding:28px}
+#ending{display:none}
+h1{font-size:clamp(30px,8vw,58px);font-weight:300;letter-spacing:8px;margin:0 0 16px}
+.sub{font-size:11px;letter-spacing:3px;color:#98a4b5;line-height:2;max-width:420px}
+.action{margin-top:32px;border:1px solid #9aa6b8;background:transparent;color:#f2f4f8;padding:14px 25px;letter-spacing:3px;font-size:11px;border-radius:2px}
+#ending .sub{margin-top:10px}
+@media(min-width:700px){#controls{max-width:800px;margin:auto}}
+</style>
+</head>
+<body>
+<div id="start">
+ <div class="sub">A SHORT INTERACTIVE EXPERIENCE</div>
+ <h1>THE LAST DOOR</h1>
+ <div class="sub">SOME PLACES KEEP WHAT WE LEAVE BEHIND.</div>
+ <button class="action" id="begin">ENTER</button>
+</div>
+<div id="hud">
+ <div id="brand">THE LAST DOOR&nbsp; / &nbsp;UNKNOWN LOCATION</div>
+ <div id="cross"></div><div id="hint">[ E ] INTERACT</div><div id="message"></div>
+</div>
+<div id="controls">
+ <div class="pad">
+  <span></span><button class="ctrl" data-move="forward">↑</button><span></span>
+  <button class="ctrl" data-move="left">←</button><button class="ctrl" data-move="back">↓</button><button class="ctrl" data-move="right">→</button>
+ </div>
+ <button id="interact">INTERACT</button>
+</div>
+<div id="ending">
+ <div class="sub">TRANSMISSION COMPLETE</div>
+ <h1>THE LAST DOOR</h1>
+ <div class="sub">I DIDN'T KNOW HOW TO SAY IT.<br><br>BUT I HOPE YOU UNDERSTAND.</div>
+ <button class="action" id="again">RETURN</button>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x05070b);scene.fog=new THREE.FogExp2(0x070a10,.045);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100);camera.position.set(0,1.65,5);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9baec9,0x11131a,1.1));
+const lamp=new THREE.PointLight(0x9db9ff,18,18);lamp.position.set(0,4,0);scene.add(lamp);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,34),new THREE.MeshStandardMaterial({color:0x171c25,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.z=-10;scene.add(floor);
+const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(14,34),new THREE.MeshStandardMaterial({color:0x090d14,side:THREE.DoubleSide}));ceiling.rotation.x=Math.PI/2;ceiling.position.set(0,5,-10);scene.add(ceiling);
+const wallMat=new THREE.MeshStandardMaterial({color:0x202733,roughness:.9});
+for(const x of [-4,4]){const w=new THREE.Mesh(new THREE.BoxGeometry(.35,5,34),wallMat);w.position.set(x,2.5,-10);scene.add(w)}
+for(let z=5;z>-27;z-=4){for(const x of [-3.75,3.75]){const glow=new THREE.Mesh(new THREE.BoxGeometry(.05,.8,.18),new THREE.MeshBasicMaterial({color:0x8c9db8}));glow.position.set(x,3,z);scene.add(glow);const l=new THREE.PointLight(0x637fa9,1.8,5);l.position.set(x*.92,3,z);scene.add(l)}}
+const doorMat=new THREE.MeshStandardMaterial({color:0x4b111a,roughness:.55,metalness:.2,emissive:0x24050a});
+const door=new THREE.Group();const panel=new THREE.Mesh(new THREE.BoxGeometry(2.1,3.4,.22),doorMat);panel.position.y=1.7;door.add(panel);
+const frameMat=new THREE.MeshStandardMaterial({color:0x555c68,metalness:.65,roughness:.35});
+for(const x of [-1.18,1.18]){const p=new THREE.Mesh(new THREE.BoxGeometry(.16,3.7,.35),frameMat);p.position.set(x,1.85,0);door.add(p)}
+const top=new THREE.Mesh(new THREE.BoxGeometry(2.5,.16,.35),frameMat);top.position.set(0,3.7,0);door.add(top);
+const knob=new THREE.Mesh(new THREE.SphereGeometry(.07,12,12),new THREE.MeshStandardMaterial({color:0xc9a66b,metalness:.8}));knob.position.set(.75,1.6,.17);door.add(knob);door.position.set(0,0,-24);scene.add(door);
+const orbMat=new THREE.MeshStandardMaterial({color:0x9fcaff,emissive:0x3d8cff,emissiveIntensity:3});
+const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.28,2),orbMat);orb.position.set(-1.25,1.5,-7);scene.add(orb);
+const orbLight=new THREE.PointLight(0x4d91ff,5,7);orbLight.position.copy(orb.position);scene.add(orbLight);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.018,8,48),new THREE.MeshBasicMaterial({color:0x7cb6ff}));ring.position.copy(orb.position);ring.rotation.x=Math.PI/2;scene.add(ring);
+let yaw=0,pitch=0,started=false,orbDone=false,finished=false,doorOpen=false;const keys={};let touchX=null,touchY=null;
+const hint=document.getElementById('hint'),message=document.getElementById('message');
+function say(t){message.textContent=t;message.style.opacity=1;setTimeout(()=>message.style.opacity=0,2600)}
+function dist(a,b){return a.distanceTo(b)}
+function interact(){if(!started||finished)return;const p=camera.position;
+ if(!orbDone&&dist(p,orb.position)<2.5){orbDone=true;orb.visible=false;ring.visible=false;orbLight.visible=false;say('YOU CAME BACK.');return}
+ if(dist(p,door.position.clone().add(new THREE.Vector3(0,1.5,0)))<3){if(!orbDone){say('SOMETHING IS STILL WAITING.');return}doorOpen=true;say('');setTimeout(()=>{finished=true;document.getElementById('ending').style.display='flex'},700);return}
+ say('NOTHING HERE.')}
+document.getElementById('begin').onclick=()=>{started=true;document.getElementById('start').style.display='none';say('FIND THE LIGHT.');};
+document.getElementById('interact').onclick=interact;
+document.getElementById('again').onclick=()=>location.reload();
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+renderer.domElement.addEventListener('pointerdown',e=>{touchX=e.clientX;touchY=e.clientY});
+renderer.domElement.addEventListener('pointermove',e=>{if(touchX===null||!started)return;const dx=e.clientX-touchX,dy=e.clientY-touchY;yaw-=dx*.004;pitch-=dy*.003;pitch=THREE.MathUtils.clamp(pitch,-.7,.7);touchX=e.clientX;touchY=e.clientY});
+renderer.domElement.addEventListener('pointerup',()=>{touchX=null;touchY=null});
+function animate(){requestAnimationFrame(animate);const t=performance.now()*.001;orb.position.y=1.5+Math.sin(t*1.5)*.16;ring.position.y=orb.position.y;ring.rotation.z=t*.5;orbLight.position.copy(orb.position);orbMat.emissiveIntensity=2.4+Math.sin(t*3)*.7;
+ camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+ if(started&&!finished){const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=new THREE.Vector3();if(keys.w||keys.arrowup||keys.forward)move.add(forward);if(keys.s||keys.arrowdown||keys.back)move.sub(forward);if(keys.a||keys.arrowleft||keys.left)move.sub(right);if(keys.d||keys.arrowright||keys.right)move.add(right);if(move.lengthSq())move.normalize().multiplyScalar(.075);camera.position.add(move);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-3.2,3.2);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-1, -26.2);camera.position.y=1.65;
+ const nearOrb=!orbDone&&dist(camera.position,orb.position)<2.5;const nearDoor=dist(camera.position,door.position.clone().add(new THREE.Vector3(0,1.5,0)))<3;hint.style.opacity=(nearOrb||nearDoor)?1:0;hint.textContent=nearOrb?'[ E ] TOUCH THE LIGHT':'[ E ] OPEN THE DOOR';
+ if(doorOpen){door.rotation.y=Math.min(door.rotation.y+.025,1.45)}
+ }
+ renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
