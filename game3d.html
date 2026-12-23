@@ -360,65 +360,60 @@ let observerTimer = 0;
 let observerActive = false;
 
 
+let observerCooldown = 0;
+let observerActive = false;
 
 function updateObserver(dt) {
-  observerTimer += dt;
+  if (!observerActive) {
+    observerCooldown += dt;
+
+    if (observerCooldown >= 5) {
+      const angle = yaw + Math.PI;
+
+      observer.position.set(
+        camera.position.x + Math.sin(angle) * 16,
+        0,
+        camera.position.z + Math.cos(angle) * 16
+      );
+
+      observer.visible = true;
+      observerActive = true;
+    }
+
+    return;
+  }
+
+  observer.lookAt(camera.position.x, 0, camera.position.z);
+
+  const dx = camera.position.x - observer.position.x;
+  const dz = camera.position.z - observer.position.z;
+  const distance = Math.sqrt(dx * dx + dz * dz);
 
   const forward = new THREE.Vector3(
     -Math.sin(yaw), 0, -Math.cos(yaw)
   );
 
-  // Respawn after a short pause
-  if (!observerActive && observerTimer >= 4) {
-    observer.position.set(
-      camera.position.x - forward.x * 14,
-      0,
-      camera.position.z - forward.z * 14
-    );
+  const toObserver = new THREE.Vector3(
+    -dx, 0, -dz
+  ).normalize();
 
-    observer.visible = true;
-    observerActive = true;
+  const lookingAtObserver =
+    forward.dot(toObserver) > 0.70;
+
+  if (!lookingAtObserver && distance > 2.5) {
+    observer.position.x += (dx / distance) * 1.5 * dt;
+    observer.position.z += (dz / distance) * 1.5 * dt;
   }
 
-  if (observerActive) {
-    observer.lookAt(
-      camera.position.x, 0, camera.position.z
-    );
+  if (distance <= 2.5) {
+    observer.visible = false;
+    observerActive = false;
+    observerCooldown = 0;
 
-    const toObserver = new THREE.Vector3(
-      observer.position.x - camera.position.x,
-      0,
-      observer.position.z - camera.position.z
-    );
-
-    const distance = toObserver.length();
-
-    if (distance > 0) {
-      toObserver.normalize();
-    }
-
-    const lookingAtObserver =
-      forward.dot(toObserver) > 0.70;
-
-    // It moves only when you are not looking
-    if (!lookingAtObserver && distance > 2.5) {
-      observer.position.addScaledVector(
-        toObserver, -1.5 * dt
-      );
-    }
-
-    // Disappear and prepare the next appearance
-    if (distance < 2.5) {
-      observer.visible = false;
-      observerActive = false;
-      observerTimer = 0;
-
-      document.getElementById('message').textContent =
-        'IT WAS CLOSER THAN BEFORE...';
-    }
+    document.getElementById('message').textContent =
+      'IT WAS CLOSER THAN BEFORE...';
   }
 }
-
 
 function animate(){
  requestAnimationFrame(animate);
