@@ -355,11 +355,39 @@ document.getElementById('start').addEventListener('click',()=>{
 });
 
 const clock=new THREE.Clock();
+ // THE OBSERVER BEHAVIOUR
+let observerTimer = 0;
+let observerActive = false;
+
+function updateObserver(dt) {
+  observerTimer += dt;
+
+  const distance = camera.position.distanceTo(observer.position);
+
+  if (!observerActive && observerTimer > 5) {
+    observer.visible = true;
+    observerActive = true;
+  }
+
+  if (observerActive) {
+    observer.lookAt(camera.position.x, 0, camera.position.z);
+
+    if (distance < 12) {
+      observer.visible = false;
+      observerActive = false;
+      observerTimer = 0;
+
+      document.getElementById('message').textContent =
+        'SOMETHING WAS HERE...';
+    }
+  }
+}
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
 
  if(started){
+  updateObserver(dt);
   const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
   const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
   velocity.set(0,0,0);
