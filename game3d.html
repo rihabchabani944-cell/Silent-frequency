@@ -336,7 +336,8 @@ function interact(){
  if(camera.position.distanceTo(radio.position)<10){
   found=true;
   document.getElementById('message').textContent=
-   'TRANSMISSION RECEIVED.\nTHE RESPONSE WAS NEVER FOUND.';
+
+  'SIGNAL FOUND: SOME MESSAGES NEED TIME.';
   document.getElementById('status').innerHTML=
    'LOCATION: ABANDONED STREET<br>SIGNAL: DETECTED // 94.7 MHz';
  }else{
